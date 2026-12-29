@@ -228,6 +228,9 @@ h1 .dot{color:var(--accent)}
 .hero-facts dd{margin:2px 0 0;font-weight:800;font-size:1.02rem}
 
 /* viewer */
+.viewer.jar-mode{background:#000}
+.viewer.jar-mode .stage{background:#000}
+.viewer.jar-mode .viewer-controls{background:#0a0510;border-top-color:#241331}
 .viewer{background:var(--dark);color:var(--dark-ink);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:560px;position:relative}
 .viewer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 0;font-size:.8rem;color:var(--dark-muted)}
 .viewer-head .mono{letter-spacing:.04em}
@@ -1400,7 +1403,7 @@ var MODELS=[
      carries the jar's scale pop-in, the straw drop and a
      liquid-wave approximation as clips; the boolean wipe itself
      is recreated with a clipping plane in showModel below.
-     v6 matches Brad's Blender screenshot of the jar: visibly
+     v7 matches Brad's Blender render (near-black stage, purple spotlight pool, irregular crackle lines, starfield and blue lid disc baked into the GLB); v6 matched his earlier screenshot of the jar: visibly
      blue-tinted glass (alpha .34) with a thicker white
      inverted-hull outline node (1.06x, alpha 1), deeper pink
      gradient liquid (alpha .88), pure-white constellation
@@ -1411,7 +1414,7 @@ var MODELS=[
      outline's side and the white crackle edge lines are set
      up in prepare() below, which also frames the camera on
      the jar itself, ignoring the ground plane's extent. */
-  {url:"assets/asset-93d1ad16d0df.glb",title:"INTERACTIVE MODEL — GLASS JAR",label:"Glass jar model",theta:0.35,frame:1.2,targetY:0.5,maps:{}}
+  {url:"assets/asset-cff88888bc21.glb",title:"INTERACTIVE MODEL — GLASS JAR",label:"Glass jar model",theta:0.1,phi:1.34,frame:1.18,targetY:0.24,maps:{}}
 ];
 
 var stage=document.getElementById("stage"), errBox=document.getElementById("glErr");
@@ -1505,6 +1508,7 @@ var floorMat=new THREE.MeshStandardMaterial({color:0x11171f,metalness:.6,roughne
 var floor=new THREE.Mesh(new THREE.CircleGeometry(7,48),floorMat);
 floor.rotation.x=-Math.PI/2;floor.position.y=-1.6;floor.receiveShadow=true;scene.add(floor);
 var ringMat=new THREE.MeshStandardMaterial({color:0x063a3a,emissive:0x14e0d0,emissiveIntensity:1.4,metalness:.2,roughness:.3});
+var dust=null;
 var ring=new THREE.Mesh(new THREE.TorusGeometry(2.0,0.02,10,90),ringMat);
 ring.rotation.x=Math.PI/2;ring.position.y=-1.58;scene.add(ring);
 (function(){
@@ -1516,7 +1520,7 @@ ring.rotation.x=Math.PI/2;ring.position.y=-1.58;scene.add(ring);
   for(var j=0;j<n;j++){pos[j*3]=(Math.random()-0.5)*13;pos[j*3+1]=Math.random()*5.5-1.6;pos[j*3+2]=(Math.random()-0.5)*9-1}
   var geo=new THREE.BufferGeometry();
   geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
-  scene.add(new THREE.Points(geo,new THREE.PointsMaterial({size:0.055,map:new THREE.CanvasTexture(c),transparent:true,opacity:.5,color:0x9fd8d4,depthWrite:false})));
+  dust=new THREE.Points(geo,new THREE.PointsMaterial({size:0.055,map:new THREE.CanvasTexture(c),transparent:true,opacity:.5,color:0x9fd8d4,depthWrite:false}));scene.add(dust);
 })();
 
 /* lights + presets */
@@ -1696,7 +1700,7 @@ function prepare(gltf,modelIndex){
      orbits the camera, so the plane never needs re-aiming).
      The plane starts below the liquid, so the first frames show
      only glass and swirl, exactly as in Blender. */
-  var reveal=null,orbMat=null;
+  var reveal=null,orbMat=null,contactShadow=null;
   if(modelIndex===2){
     reveal={plane:new THREE.Plane(new THREE.Vector3(0,-1,0),0),
             scale:root.scale.x,offsetY:root.position.y,mats:[]};
@@ -1772,10 +1776,20 @@ function prepare(gltf,modelIndex){
        instead of reading as a dark slab. The blue top disc
        sits behind the liquid shell's front depth, so it needs
        depthTest off to show through the glass */
-    if(modelIndex===2&&m.name==="liquid"&&m.color)m.color.setHex(0xff85b8);
+    if(modelIndex===2&&m.name==="liquid"&&m.color)m.color.setHex(0xff6fae);
+    /* liquid surface is pale pink in the render; its baked
+       vertex gradient reads bright blue, so drop vertex
+       colours there and use a flat pale pink */
+    if(modelIndex===2&&m.name==="liquid top"){m.vertexColors=false;if(m.color)m.color.setHex(0xffb9d9)}
     if(modelIndex===2&&(m.name==="Material.006"||m.name==="Material.007"))m.vertexColors=true;
-    if(modelIndex===2&&m.name==="Material.007"){m.transparent=true;m.depthWrite=false}
-    if(modelIndex===2&&m.name==="liquid top")m.depthTest=false;
+    if(modelIndex===2&&m.name==="Material.007"){m.transparent=true;m.depthWrite=false;
+      /* lift the purple spotlight pool so it spreads across
+         the black stage like the render, not just a dim halo */
+      if(m.color)m.color.setRGB(1.55,1.3,1.75)}
+    /* blue-tinted glass: alpha .28 over black reads dark grey,
+       so lift the tint/opacity toward the render's pale blue */
+    if(modelIndex===2&&m.name==="Jar"){if(m.color)m.color.setHex(0xbfe0ff);m.opacity=0.34}
+    if(modelIndex===2&&(m.name==="liquid top"||m.name==="lid blue")){m.depthTest=false;m.depthWrite=false}
     /* the jar's unlit gradient colours are emission-shader values
        already in display range; ACES tone mapping only washes
        the pink/purple/blue ramps out to pastel, so exempt them
@@ -1783,7 +1797,20 @@ function prepare(gltf,modelIndex){
     if(modelIndex===2)m.toneMapped=false;
     return m;
   }
+  var popNode=null;
   root.traverse(function(o){
+    if(o.name==="Glass_jar"||o.name==="Glass jar")popNode=o;
+    if(modelIndex===2&&o.isLineSegments){
+      /* v7's irregular crackle lines, authored on the jar
+         surface in the GLB (replaces the old EdgesGeometry
+         grid overlay, which read as a wireframe cage).
+         White, over the glass, never clipped by the reveal;
+         depthTest off so the network shows across the jar
+         like the crackle in Brad's render. */
+      o.material=new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.85,depthWrite:false,depthTest:false,toneMapped:false});
+      o.renderOrder=16;o.raycast=function(){};
+      if(mats.indexOf(o.material)===-1)mats.push(o.material);
+    }
     if(o.isMesh){
       o.castShadow=true;o.receiveShadow=true;
       if(Array.isArray(o.material))o.material=o.material.map(adapt);
@@ -1796,41 +1823,21 @@ function prepare(gltf,modelIndex){
          liquid and glass (see adapt) to a rim — and finally
          the crackle lines over everything */
       if(modelIndex===2&&o.material&&!Array.isArray(o.material)){
-        if(o.material.name==="liquid")o.renderOrder=10;
+        if(o.name==="Plane003"||o.name==="Plane.003")o.renderOrder=1;
+        else if(o.material.name==="liquid")o.renderOrder=10;
         else if(o.material.name==="liquid top")o.renderOrder=11;
         else if(o.material.name==="Jar")o.renderOrder=13;
         else if(o.material.name==="jar outline")o.renderOrder=14;
-        /* white crackle lines over the glass, as in Brad's
-           Blender viewport: the jar mesh's own edges, parented
-           to the jar so they follow the pop-in, drawn over the
-           glass and never clipped by the reveal plane (the
-           glass itself isn't clipped either). depthTest off,
-           so back edges show through the glass like Blender's
-           wireframe overlay. A 1-degree threshold keeps the
-           whole edge network; at 0.55 opacity it read as a
-           regular wireframe cage in capture (the mesh is a
-           24-segment lathe, so its edges are a grid, where
-           Blender's crackle is sparse and irregular), so
-           0.3 opacity keeps the white lines visible over the
-           pink liquid as facet glints instead.
-           Name check: GLTFLoader sanitizes node names, so the
-           GLB's "jar.002" arrives as "jar002" — matching the
-           dotted name meant the crackle was never attached
-           at all (verified by parsing the GLB). */
-        if((o.name==="jar002"||o.name==="jar.002")&&THREE.EdgesGeometry&&THREE.LineSegments){
-          var crackle=new THREE.LineSegments(
-            new THREE.EdgesGeometry(o.geometry,1),
-            new THREE.LineBasicMaterial({color:0xffffff,transparent:true,opacity:0.3,depthWrite:false,depthTest:false,toneMapped:false}));
-          crackle.renderOrder=15;
-          crackle.raycast=function(){};
-          o.add(crackle);
-        }
+        /* blue lid disc at the jar mouth, over the glass rim;
+           depthTest off (set in adapt) so the glass front,
+           which writes depth, cannot cull it */
+        else if(o.name==="lid_disc"||o.name==="lid disc")o.renderOrder=15;
         /* the boolean cutter only ever touched the liquid, its
            top and the constellation orbs — clip exactly those,
            never the glass, swirl or ground. The orbs share the
            ground's material in the GLB, so they get a clone to
            carry the plane without clipping the stage away. */
-        var isOrb=o.name.indexOf("Sphere")===0;
+        var isOrb=o.name.indexOf("Sphere")===0||o.name==="starfield";
         if(isOrb){
           if(!orbMat){
             orbMat=o.material.clone();
@@ -1856,6 +1863,8 @@ function prepare(gltf,modelIndex){
           o.material.clipShadows=true;
           if(reveal.mats.indexOf(o.material)===-1)reveal.mats.push(o.material);
         }
+        /* starfield stars share the orbs' glow material and the
+           reveal clipping plane, so they wipe in with the liquid */
         /* translucent shells and the ground stage must not cast
            solid shadows (a square stage shadow, a dark glass
            blob); the orbs and swirl still ground the jar */
@@ -1888,8 +1897,25 @@ function prepare(gltf,modelIndex){
       }
     });
     if(!jarBox.isEmpty())radius=jarBox.getSize(new THREE.Vector3()).length()/2;
+    /* soft dark contact shadow under the jar, like the render:
+       a radial-gradient ellipse just above the spotlight
+       ground, scaled each frame by the pop-in node's scale */
+    if(!jarBox.isEmpty()){
+      var sc=document.createElement("canvas");sc.width=sc.height=128;
+      var sg=sc.getContext("2d"),sgrad=sg.createRadialGradient(64,64,4,64,64,62);
+      sgrad.addColorStop(0,"rgba(0,0,0,0.85)");sgrad.addColorStop(0.62,"rgba(0,0,0,0.5)");sgrad.addColorStop(1,"rgba(0,0,0,0)");
+      sg.fillStyle=sgrad;sg.fillRect(0,0,128,128);
+      var jsize=jarBox.getSize(new THREE.Vector3()),jcen=jarBox.getCenter(new THREE.Vector3());
+      contactShadow=new THREE.Mesh(
+        new THREE.PlaneGeometry(jsize.x*1.45,jsize.z*1.15),
+        new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(sc),transparent:true,opacity:0.6,depthWrite:false,toneMapped:false}));
+      contactShadow.rotation.x=-Math.PI/2;
+      contactShadow.position.set(jcen.x,jarBox.min.y+0.015,jcen.z);
+      contactShadow.renderOrder=2;
+      group.add(contactShadow);
+    }
   }
-  return {group:group,mats:mats,radius:radius,animations:gltf.animations||[],reveal:reveal};
+  return {group:group,mats:mats,radius:radius,animations:gltf.animations||[],reveal:reveal,popNode:popNode,contactShadow:contactShadow};
 }
 
 function frameDistance(radius){
@@ -1932,6 +1958,17 @@ function showModel(i){
   if(current>=0&&cache[current])scene.remove(cache[current].group);
   current=i;
   scene.add(entry.group);
+  /* Glass Jar sits on Brad's near-black render stage: black
+     viewer, no floor disc / glow ring / dust (the GLB's own
+     purple spotlight ground is the stage). Latitude and
+     Phantom Gun restore the normal dressed stage. Lighting
+     presets still tint the jar's rim/fill lights. */
+  var jarMode=i===2;
+  stage.parentElement.classList.toggle("jar-mode",jarMode);
+  floor.visible=ring.visible=!jarMode;
+  if(dust)dust.visible=!jarMode;
+  scene.background=jarMode?new THREE.Color(0x000000):null;
+  scene.fog.color.setHex(jarMode?0x000000:0x0b0f14);
   renderer.shadowMap.needsUpdate=true;
   modelMats=entry.mats;
   modelMats.forEach(function(m){m.wireframe=wireOn});
@@ -1965,13 +2002,17 @@ function showModel(i){
     });
     if(reduced){mixer.setTime(maxDur);mixer=null;applyReveal(99)}
   }
-  HOME={theta:MODELS[i].theta,phi:1.22,dist:frameDistance(entry.radius)*(MODELS[i].frame||1)};
+  HOME={theta:MODELS[i].theta,phi:MODELS[i].phi||1.22,dist:frameDistance(entry.radius)*(MODELS[i].frame||1)};
   theta=HOME.theta;phi=HOME.phi;dist=HOME.dist;
   /* the jar sits high in frame (its base projects toward the
      camera over the ground plane), so its orbit target is
      raised to centre jar + straw in the stage at the tighter
      framing; reset view keeps this target, as it should */
   targetY=MODELS[i].targetY||0;
+  /* hold the render angle for the jar (turntable button can
+     re-enable spin); other models keep the turntable */
+  spinning=i!==2&&!reduced;
+  spinBtn.setAttribute("aria-pressed",String(spinning));
   document.getElementById("viewerTitle").textContent=MODELS[i].title;
   stage.parentElement.setAttribute("aria-label","Interactive 3D viewer: "+MODELS[i].label);
   modelBtns.forEach(function(b){
@@ -2022,6 +2063,11 @@ function showModel(i){
         if(activeReveal&&mixer.time<4.3)renderer.shadowMap.needsUpdate=true;
       }
       ringMat.emissiveIntensity=1.3+Math.sin(t*2.4)*0.3;
+      var curEntry=cache[current];
+      if(curEntry&&curEntry.contactShadow&&curEntry.popNode){
+        var ps=Math.max(0.001,curEntry.popNode.scale.x);
+        curEntry.contactShadow.scale.set(ps,ps,1);
+      }
       var sp=Math.sin(phi);
       camera.position.set(dist*sp*Math.sin(theta),dist*Math.cos(phi)+targetY,dist*sp*Math.cos(theta));
       camera.lookAt(0,targetY,0);
