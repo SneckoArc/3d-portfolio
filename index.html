@@ -750,6 +750,25 @@ footer::before{
   .render-panel,.sheet-card,.patch,.save{box-shadow:0 0 0 4px var(--sticker),7px 8px 0 color-mix(in srgb,var(--pink) 55%,transparent)}
 }
 
+/* product models: featured film + square material studies.
+   Reuses the anim-card sticker treatment; clips are square, so
+   they get a 1/1 frame instead of the anim grid's 16/10 crop,
+   and the grid stays level (no staggered drop) like a product
+   shelf. Videos use the same data-src lazy loading as the rest. */
+.product-feature{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:36px;align-items:center;margin-bottom:40px}
+.product-feature .video-frame{transform:rotate(-.8deg);outline:2.5px dashed var(--teal);outline-offset:6px}
+.product-feature .video-frame video{aspect-ratio:1/1}
+.product-feature .piece-meta{background:var(--panel);border:2.5px solid var(--ink);border-radius:24px;padding:30px;transform:rotate(.6deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
+.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
+.product-grid .anim-card{transform:none}
+.product-grid .anim-card .video-frame video{aspect-ratio:1/1}
+@media(max-width:960px){
+  .product-feature{grid-template-columns:1fr}
+  .product-feature .piece-meta{padding:22px}
+  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(max-width:400px){.product-grid{gap:12px}.product-grid .anim-body{padding:14px 14px 16px}}
+
 /* ---- scroll-reactive background (cleaned up) ----
    A fixed stage behind everything whose colours are interpolated
    between section palettes by the script at the end of the page
@@ -847,6 +866,7 @@ body{background:var(--bg2)}
     <nav aria-label="Sections">
       <a href="#work">Work</a>
       <a class="nav-keep" href="#animations">Animations</a>
+      <a href="#products">Products</a>
       <a href="#render">Render button</a>
       <a href="#player">Player stats</a>
       <a href="#achievements">Achievements</a>
@@ -1200,6 +1220,79 @@ body{background:var(--bg2)}
       </article>
     </div>
     <p class="anim-more">Full write-ups and stills for these pieces are in <a href="#work">Selected work</a> above.</p>
+  </section>
+
+  <section id="products" class="wrap">
+    <div class="sec-head">
+      <div>
+        <h2>Product models</h2>
+        <p>Product visualisation and material studies — foam, fabric and form, animated so you can feel the squish through the screen. Exhibit A: one very photogenic mattress.</p>
+      </div>
+    </div>
+
+    <article class="product-feature">
+      <figure class="shot">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-9ba01743367b.mp4" poster="assets/asset-7a7ca517735a.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a purple mattress on a wooden bed frame in a styled bedroom with nightstands, pendant lights and a plant"></video>
+        </div>
+        <figcaption><span class="mono">THE BEDROOM FILM</span><span>30 seconds, looping</span></figcaption>
+      </figure>
+      <div class="piece-meta">
+        <h3>Mattress — The Bedroom Film</h3>
+        <p class="kind">PRODUCT FILM · SET DRESSING · CAMERA</p>
+        <p>The full hero treatment: the mattress staged in a dressed bedroom — wooden frame, nightstands, pendant lights, a plant for scale and vibes — with the camera doing the slow, confident product-film drift. The short studies below zoom into the materials; this one sells the eight hours.</p>
+        <ul class="tags"><li>Product visualisation</li><li>Material studies</li><li>Foam &amp; fabric</li><li>Set dressing</li><li>Camera work</li></ul>
+        <ul class="spec">
+          <li><span>Format</span><span>Product film, square</span></li>
+          <li><span>Length</span><span>30 seconds, looping</span></li>
+          <li><span>Focus</span><span>Staging, light &amp; the hero shot</span></li>
+        </ul>
+      </div>
+    </article>
+
+    <div class="product-grid">
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-06db54b5ed1c.mp4" poster="assets/asset-f34704fdafb3.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product animation of a roll of white mattress foam twisted like a wrung-out towel against a lilac backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">MATERIAL STUDY · 3 SEC LOOP</p>
+          <h3>Foam Twisted</h3>
+          <p>A roll of foam wrung out like a towel — softness you can see, no hands required.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-7de6a06a3f78.mp4" poster="assets/asset-330359344e8e.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product animation of a wooden ball resting and settling on a white quilted mattress surface"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">SUPPORT TEST · 6 SEC LOOP</p>
+          <h3>Ball Test</h3>
+          <p>A wooden ball meets the quilted top. Ball: unbothered. Mattress: supportive, literally.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-60bc7caaa8bf.mp4" poster="assets/asset-0b5421a5a281.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product animation of a layered foam slab with a blue top layer bending in a smooth curve against a white backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">LAYER STUDY · 6 SEC LOOP</p>
+          <h3>Layers Bending</h3>
+          <p>The layer stack, bent into a smooth curve so every foam stratum gets its moment.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-38133e6e6f91.mp4" poster="assets/asset-9d30538286c6.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Close-up product animation of sculpted white foam waves and swirls rolling toward a navy backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">TEXTURE STUDY · 8 SEC LOOP</p>
+          <h3>Foam Waves</h3>
+          <p>Up close with the foam itself — sculpted waves and swirls rolling like slow surf.</p>
+        </div>
+      </article>
+    </div>
+    <p class="anim-more">All five also hide in the render queue below — press render and see if you can collect the full set.</p>
   </section>
 
   <section id="render" class="wrap">
@@ -2602,6 +2695,7 @@ var LIGHT=[
   [[255,246,233],[255,227,194],[255,158,184],.30], /* hero: cream-blonde */
   [[255,240,243],[255,220,232],[255,143,178],.34], /* work: soft pink */
   [[247,232,245],[230,208,239],[201,79,124],.27],  /* animations: plum dusk */
+  [[244,227,241],[227,200,232],[201,79,124],.27],  /* products: soft lilac */
   [[238,220,242],[216,188,233],[124,45,94],.25],   /* render: deeper plum */
   [[255,244,220],[255,224,174],[242,197,114],.36], /* player: blonde cream */
   [[255,241,230],[255,223,233],[255,158,184],.32], /* achievements: peach-pink */
@@ -2611,12 +2705,13 @@ var DARK=[
   [[34,16,43],[51,26,61],[255,158,184],.27],
   [[43,18,48],[61,26,58],[255,143,178],.30],
   [[36,18,51],[58,29,71],[224,106,150],.26],
+  [[33,16,48],[54,27,66],[255,158,184],.25],
   [[28,13,43],[46,21,49],[242,197,114],.24],
   [[43,24,38],[64,38,46],[242,197,114],.30],
   [[42,20,51],[61,31,58],[255,158,184],.28],
   [[29,15,46],[52,28,64],[242,197,114],.27]
 ];
-var IDS=["work","animations","render","player","achievements","continue"];
+var IDS=["work","animations","products","render","player","achievements","continue"];
 var stops=[],vw=0,vh=0,maxScroll=1;
 function measure(){
   vw=window.innerWidth;vh=window.innerHeight;
