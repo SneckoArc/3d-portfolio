@@ -263,9 +263,6 @@ section{padding:76px 0 8px;scroll-margin-top:64px}
 .sec-head{display:grid;grid-template-columns:1fr auto;gap:20px;align-items:end;margin-bottom:30px}
 h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;margin:0;font-weight:900}
 .sec-head p{color:var(--muted);max-width:30rem;margin:10px 0 0}
-.filters{display:flex;gap:8px;flex-wrap:wrap}
-.filter-btn{background:var(--panel);border:1px solid var(--line);color:var(--muted);border-radius:999px;padding:9px 16px;font-weight:700;font-size:.88rem;cursor:pointer;min-height:40px}
-.filter-btn[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
 
 /* selected work gallery */
 .gallery{display:grid;gap:64px}
@@ -321,15 +318,38 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;mar
 @media(max-width:960px){.anim-feature{grid-template-columns:1fr}.anim-feature-wide .shot{order:-1}.anim-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.anim-grid{grid-template-columns:1fr}}
 
-/* focus cards */
-.focus-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:18px}
-.focus-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
-.focus-card[hidden]{display:none}
-.focus-art{background:var(--dark);aspect-ratio:16/10;display:grid;place-items:center;position:relative;overflow:hidden}
-.focus-art svg{width:78%;height:auto}
-.focus-body{padding:22px}
-.focus-body h3{margin:0 0 8px;font-size:1.28rem;letter-spacing:-.01em}
-.focus-body p{color:var(--muted);margin:0 0 16px;font-size:.96rem}
+/* render button gag */
+.render-panel{background:var(--dark);color:var(--dark-ink);border-radius:24px;box-shadow:var(--shadow);padding:22px;display:grid;grid-template-columns:1.5fr .9fr;gap:28px;align-items:start}
+.render-main{min-width:0}
+.render-bar{display:flex;justify-content:space-between;gap:14px;flex-wrap:wrap;font-size:.78rem;color:var(--dark-muted);margin-bottom:12px}
+.render-bar .mono{letter-spacing:.03em;word-break:break-word}
+.viewport{position:relative;border-radius:14px;overflow:hidden;background:#1d1226;aspect-ratio:16/9}
+.viewport img{width:100%;height:100%;object-fit:cover;display:block}
+.render-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr)}
+.render-tiles i{background:rgba(29,18,38,.86);border:1px solid rgba(255,246,233,.14);transition:opacity .45s ease}
+.render-tiles i.done{opacity:0}
+.viewport-tag{position:absolute;left:12px;bottom:12px;z-index:2;font-size:.75rem;color:#fff6e9;background:rgba(8,5,12,.68);padding:6px 11px;border-radius:999px}
+.render-stamp{position:absolute;z-index:3;top:16px;right:14px;padding:7px 14px;background:#fffdf8;color:#7c2d5e;border:3px solid #7c2d5e;border-radius:999px;font-weight:900;font-size:clamp(.82rem,2.6vw,1.05rem);transform:rotate(6deg) scale(.4);opacity:0;box-shadow:3px 4px 0 rgba(0,0,0,.35);pointer-events:none;transition:transform .35s cubic-bezier(.22,1.5,.36,1),opacity .2s ease}
+.render-stamp.show{opacity:1;transform:rotate(-5deg) scale(1)}
+.render-status{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin:16px 2px 8px;min-height:1.55em}
+.render-status p{margin:0;font-weight:700}
+.render-status .mono{color:var(--dark-muted);font-size:.82rem;white-space:nowrap}
+.render-progress{height:14px;border:1px solid var(--dark-line);border-radius:999px;overflow:hidden;background:var(--dark2)}
+.render-progress i{display:block;height:100%;width:0;background:repeating-linear-gradient(-45deg,#f2c572 0 14px,#ff9eb8 14px 28px);border-radius:999px;transition:width .3s ease}
+.render-actions{display:flex;align-items:center;gap:16px;flex-wrap:wrap;margin-top:18px}
+.render-btn{background:#fc563c;color:#fff8f1;border:3px solid #fffdf8;border-radius:999px;padding:13px 28px;font-weight:900;font-size:1.05rem;cursor:pointer;min-height:52px;box-shadow:4px 5px 0 rgba(0,0,0,.4);transform:rotate(-1.2deg);transition:transform .15s ease,filter .15s ease}
+.render-btn:hover:not(:disabled){transform:rotate(0deg) scale(1.04);filter:brightness(1.06)}
+.render-btn:disabled{opacity:.55;cursor:wait;transform:rotate(-1.2deg)}
+.render-actions span{color:var(--dark-muted);font-size:.88rem}
+.field-notes{background:var(--panel);color:var(--ink);border-radius:18px;padding:24px 24px 18px;transform:rotate(.8deg);box-shadow:7px 7px 0 color-mix(in srgb,var(--teal) 45%,transparent)}
+.field-notes h3{margin:0 0 4px;font-size:1.3rem;letter-spacing:-.01em}
+.field-notes>p{color:var(--muted);margin:0 0 14px;font-size:.92rem}
+.field-notes ul{list-style:none;padding:0;margin:0}
+.field-notes li{display:flex;align-items:baseline;gap:10px;padding:9px 0;border-top:1px dashed var(--line);font-size:.94rem}
+.field-notes li span:first-child{color:var(--muted);font-weight:600}
+.field-notes li i{flex:1;border-bottom:2px dotted var(--line);transform:translateY(-3px)}
+.field-notes li b{text-align:right;white-space:nowrap}
+.field-notes .fn-foot{margin:14px 0 4px;font-size:.88rem}
 .tags{display:flex;flex-wrap:wrap;gap:7px;list-style:none;padding:0;margin:0}
 .tags li{font-size:.8rem;font-weight:600;border:1px solid var(--line);border-radius:999px;padding:5px 11px;color:var(--muted)}
 .num{position:absolute;top:14px;left:16px;color:var(--dark-muted);font-size:.8rem}
@@ -384,7 +404,9 @@ footer{margin-top:84px;border-top:1px solid var(--line);padding:34px 0 44px}
 @media(max-width:960px){
   .hero-grid{grid-template-columns:1fr}
   .viewer{min-height:520px}
-  .focus-grid,.svc{grid-template-columns:1fr}
+  .svc{grid-template-columns:1fr}
+  .render-panel{grid-template-columns:1fr;padding:18px}
+  .field-notes{transform:none}
   .piece-portal,.piece-portal.flip,.piece-video,.piece-wide,.piece-wide.flip{grid-template-columns:1fr}
   .piece-wide.flip .piece-meta{order:2}
   .piece-portal.flip>.shot{order:1}
@@ -426,10 +448,7 @@ section{position:relative}
 @media(min-width:961px){
   .gallery .piece:nth-child(odd){margin-right:3.5%}
   .gallery .piece:nth-child(even){margin-left:3.5%}
-  .focus-grid{padding-bottom:34px}
-  .focus-card:nth-child(2){transform:translateY(34px) rotate(.8deg)}
-  .focus-card:nth-child(1){transform:rotate(-.9deg)}
-  .focus-card:nth-child(3){transform:rotate(1.1deg)}
+  .render-panel{transform:rotate(-.4deg)}
   .svc{padding-bottom:26px}
   .svc-card:nth-child(2){transform:translateY(26px)}
   .anim-grid{padding-bottom:30px}
@@ -456,7 +475,7 @@ section{position:relative}
 .anim-card:nth-child(1){rotate:-1.2deg}.anim-card:nth-child(2){rotate:.9deg}
 .anim-card:nth-child(3){rotate:-.7deg}.anim-card:nth-child(4){rotate:1.2deg}
 .anim-card:hover{rotate:0deg}
-.focus-card,.svc-card{box-shadow:6px 6px 0 color-mix(in srgb,var(--line) 80%,transparent)}
+.svc-card{box-shadow:6px 6px 0 color-mix(in srgb,var(--line) 80%,transparent)}
 .svc-card.featured{transform:rotate(-1deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--teal) 45%,transparent)}
 .process{transform:rotate(-.4deg)}
 .step:nth-child(even){background:var(--bg2)}
@@ -507,7 +526,7 @@ footer{border-top:3px dashed var(--teal)}
     <nav aria-label="Sections">
       <a href="#work">Work</a>
       <a class="nav-keep" href="#animations">Animations</a>
-      <a href="#focus">Focus areas</a>
+      <a href="#render">Render button</a>
       <a href="#strengths">Strengths</a>
       <a href="#process">Workflow</a>
       <a href="#toolkit">Toolkit</a>
@@ -858,89 +877,55 @@ footer{border-top:3px dashed var(--teal)}
     <p class="anim-more">Full write-ups and stills for these pieces are in <a href="#work">Selected work</a> above.</p>
   </section>
 
-  <section id="focus" class="wrap">
+  <section id="render" class="wrap">
     <div class="sec-head">
       <div>
-        <h2>What I make</h2>
-        <p>Three connected disciplines, one pipeline — from first blockout to the final rendered frame.</p>
-      </div>
-      <div class="filters" role="group" aria-label="Filter focus areas">
-        <button class="filter-btn" data-filter="all" aria-pressed="true">All</button>
-        <button class="filter-btn" data-filter="character" aria-pressed="false">Character</button>
-        <button class="filter-btn" data-filter="hardsurface" aria-pressed="false">Hard-surface</button>
-        <button class="filter-btn" data-filter="lighting" aria-pressed="false">Lighting &amp; animation</button>
+        <h2>Please do not press render</h2>
+        <p>Everything above started life as a grey blob, a reference folder and unjustified confidence. This button is how most of it ended. It renders nothing real — your laptop is safe, mine has seen things.</p>
       </div>
     </div>
 
-    <div class="focus-grid">
-      <article class="focus-card" data-cat="character">
-        <div class="focus-art">
-          <span class="num mono">01 / CHARACTER</span>
-          <svg viewBox="0 0 320 200" role="img" aria-label="Wireframe study of a character bust">
-            <g fill="none" stroke="#ff9eb8" stroke-width="1.4" opacity=".9">
-              <ellipse cx="160" cy="62" rx="34" ry="42"/><ellipse cx="160" cy="62" rx="20" ry="42"/><ellipse cx="160" cy="62" rx="34" ry="16"/>
-              <path d="M126 62h68M132 38h56M132 86h56"/>
-              <path d="M146 104v18M174 104v18"/>
-              <path d="M70 196c8-44 44-66 90-66s82 22 90 66"/>
-              <path d="M86 196c6-32 34-50 74-50s68 18 74 50M112 196c4-20 22-32 48-32s44 12 48 32"/>
-              <path d="M160 130v66M104 146l-14 50M216 146l14 50"/>
-            </g>
-            <circle cx="148" cy="60" r="3" fill="#f2c572"/><circle cx="172" cy="60" r="3" fill="#f2c572"/>
-          </svg>
+    <div class="render-panel">
+      <div class="render-main">
+        <div class="render-bar">
+          <span class="mono" id="renderFile">untitled_final_FINAL_v7.blend</span>
+          <span class="mono">Samples: too many · Denoiser: hopeful</span>
         </div>
-        <div class="focus-body">
-          <h3>Character work</h3>
-          <p>Stylised and game-ready characters with clean topology, readable silhouettes and surfaces that carry the design — not just the sculpt.</p>
-          <ul class="tags"><li>Modelling</li><li>Sculpting</li><li>Retopology</li><li>UVs</li><li>Texturing</li></ul>
+        <div class="viewport">
+          <img src="assets/asset-462f72e36459.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, waiting to be revealed tile by tile">
+          <div class="render-tiles" id="renderTiles" aria-hidden="true"></div>
+          <span class="viewport-tag" id="viewportTag">Something is in there. Probably a jar.</span>
+          <span class="render-stamp" id="renderStamp" aria-hidden="true">FINAL_FINAL_v8.png ✓</span>
         </div>
-      </article>
+        <div class="render-status">
+          <p id="renderStatus" aria-live="polite">Idle. The default cube is still alive.</p>
+          <span class="mono" id="renderEta">ETA —</span>
+        </div>
+        <div class="render-progress" role="progressbar" aria-label="Fake render progress" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="renderProgress"><i id="renderFill"></i></div>
+        <div class="render-actions">
+          <button type="button" class="render-btn" id="renderBtn">▶&nbsp; Render (F12)</button>
+          <span id="renderHint">Go on. Everyone presses it. That is the whole job.</span>
+        </div>
+      </div>
 
-      <article class="focus-card" data-cat="hardsurface">
-        <div class="focus-art">
-          <span class="num mono">02 / HARD-SURFACE</span>
-          <svg viewBox="0 0 320 200" role="img" aria-label="Blueprint study of a hard-surface mech asset">
-            <g fill="none" stroke="#f2c572" stroke-width="1.4">
-              <path d="M60 150l40-70h110l50 40v30z"/><path d="M100 80l20 70M210 80v70M60 150h200"/>
-              <rect x="126" y="98" width="58" height="30"/><path d="M126 113h58M155 98v30"/>
-              <circle cx="96" cy="162" r="17"/><circle cx="96" cy="162" r="7"/>
-              <circle cx="160" cy="162" r="17"/><circle cx="160" cy="162" r="7"/>
-              <circle cx="224" cy="162" r="17"/><circle cx="224" cy="162" r="7"/>
-              <path d="M210 60h66M262 48v24" stroke="#ff9eb8"/>
-            </g>
-            <g stroke="#3a4a5a" stroke-width="1"><path d="M40 30h240M40 30v140M280 30v140" stroke-dasharray="4 5"/></g>
-          </svg>
-        </div>
-        <div class="focus-body">
-          <h3>Hard-surface assets</h3>
-          <p>Props, vehicles and mech assets with deliberate bevels, panel logic and materials that read at a glance — built to be used, not just looked at.</p>
-          <ul class="tags"><li>Props &amp; vehicles</li><li>Mech / sci-fi</li><li>Bevel workflow</li><li>PBR materials</li></ul>
-        </div>
-      </article>
-
-      <article class="focus-card" data-cat="lighting">
-        <div class="focus-art">
-          <span class="num mono">03 / LIGHT &amp; MOTION</span>
-          <svg viewBox="0 0 320 200" role="img" aria-label="Lighting diagram with key, fill and rim lights">
-            <g fill="none" stroke-width="1.4">
-              <circle cx="160" cy="108" r="42" stroke="#eef3f7"/>
-              <ellipse cx="160" cy="108" rx="42" ry="15" stroke="#3a4a5a"/>
-              <path d="M52 34l72 52M44 52l76 40M68 24l64 54" stroke="#f2c572"/>
-              <path d="M268 34l-72 52M276 52l-76 40" stroke="#ff9eb8"/>
-              <path d="M160 186v-34M146 172h28" stroke="#3a4a5a"/>
-            </g>
-            <circle cx="46" cy="34" r="6" fill="#f2c572"/><circle cx="274" cy="34" r="6" fill="#ff9eb8"/>
-            <text x="30" y="20" fill="#9fb0bf" font-family="monospace" font-size="11">KEY</text>
-            <text x="252" y="20" fill="#9fb0bf" font-family="monospace" font-size="11">RIM</text>
-          </svg>
-        </div>
-        <div class="focus-body">
-          <h3>Lighting, rendering &amp; animation</h3>
-          <p>The finishing pass: lighting that sells form and mood, renders ready for presentation, and animation that gives assets weight and intent.</p>
-          <ul class="tags"><li>Lighting</li><li>Rendering</li><li>Animation</li><li>Presentation</li></ul>
-        </div>
-      </article>
+      <aside class="field-notes" aria-label="Field notes from the viewport">
+        <h3>Field notes from the viewport</h3>
+        <p>An honest inventory of the work above:</p>
+        <ul>
+          <li><span>Portals opened</span><i></i><b>1 · closure unclear</b></li>
+          <li><span>Jars given a drink &amp; an outline</span><i></i><b>1</b></li>
+          <li><span>Villages hidden behind fog</span><i></i><b>1</b></li>
+          <li><span>Helmets polished / worn</span><i></i><b>1 / 0</b></li>
+          <li><span>Apartments lit only by neon</span><i></i><b>1</b></li>
+          <li><span>Vehicle trackers given a hero shot</span><i></i><b>1</b></li>
+          <li><span>Default cubes deleted</span><i></i><b>classified</b></li>
+          <li><span>Ctrl+Z presses</span><i></i><b>yes</b></li>
+        </ul>
+        <p class="fn-foot">No laptops were harmed. One fan spun up in solidarity.</p>
+      </aside>
     </div>
   </section>
+
   <section id="strengths" class="wrap">
     <div class="sec-head">
       <div>
@@ -1247,17 +1232,78 @@ var track=document.getElementById("stripTrack");
 var half=words.map(function(w){return "<span>"+w+" <i></i></span>"}).join("");
 track.innerHTML=half+half;
 
-/* filters */
-document.querySelectorAll(".filter-btn").forEach(function(btn){
+/* The render button: a fake Cycles render that reveals the jar
+   tile by tile, narrated by the portfolio itself. The ETA lies,
+   it stalls at 99%, and every finished render immediately spots
+   one thing to fix — so the file version keeps climbing. */
+(function(){
+  var btn=document.getElementById("renderBtn");
+  if(!btn)return;
+  var tilesBox=document.getElementById("renderTiles"),
+      status=document.getElementById("renderStatus"),
+      eta=document.getElementById("renderEta"),
+      fill=document.getElementById("renderFill"),
+      bar=document.getElementById("renderProgress"),
+      tag=document.getElementById("viewportTag"),
+      stamp=document.getElementById("renderStamp"),
+      file=document.getElementById("renderFile"),
+      hint=document.getElementById("renderHint"),
+      tiles=[],order=[],version=7,runs=0,timer=0;
+  for(var i=0;i<84;i++){var t=document.createElement("i");tilesBox.appendChild(t);tiles.push(t)}
+  var STAGES=[
+    [0,"Deleting the default cube. He had a family.","ETA 00:04"],
+    [12,"Opening a portal in a clearing. The neighbours have questions.","ETA 00:37"],
+    [28,"Putting a whole drink in a jar, then outlining it. Twice.","ETA 02:47"],
+    [44,"Fogging an entire village so nobody inspects the background houses.","ETA yes"],
+    [60,"Polishing a sci-fi helmet nobody will ever wear.","ETA 00:12"],
+    [74,"Teaching a character to be fearless at 24 frames a second.","ETA 00:03"],
+    [88,"Giving a vehicle tracker the hero shot of its life.","ETA 00:01"],
+    [96,"Admiring the kitchen clay render. It was already fine.","ETA 00:01"],
+    [99,"The last tile is thinking about it.","ETA emotionally, forever"]
+  ];
+  function paint(pct){
+    fill.style.width=pct+"%";
+    bar.setAttribute("aria-valuenow",String(Math.round(pct)));
+    var n=Math.floor(order.length*pct/100);
+    order.forEach(function(idx,k){tiles[idx].classList.toggle("done",k<n)});
+    var stage=STAGES[0];
+    STAGES.forEach(function(s){if(pct>=s[0])stage=s});
+    if(pct<100){status.textContent=stage[1];eta.textContent=stage[2]}
+  }
   btn.addEventListener("click",function(){
-    document.querySelectorAll(".filter-btn").forEach(function(b){b.setAttribute("aria-pressed","false")});
-    btn.setAttribute("aria-pressed","true");
-    var f=btn.getAttribute("data-filter");
-    document.querySelectorAll(".focus-card").forEach(function(card){
-      card.hidden = !(f==="all"||card.getAttribute("data-cat")===f);
-    });
+    btn.disabled=true;
+    btn.textContent="Rendering… do not touch anything";
+    stamp.classList.remove("show");
+    tag.textContent="Rendering. The jar is emerging.";
+    order=tiles.map(function(_,k){return k});
+    for(var j=order.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),tmp=order[j];order[j]=order[r];order[r]=tmp}
+    var pct=0;
+    paint(0);
+    clearInterval(timer);
+    timer=setInterval(function(){
+      /* brisk at first, then the classic crawl into 99% */
+      pct+=pct<70?2.4+Math.random()*3.4:pct<96?.8+Math.random()*1.4:.16;
+      if(pct>=99&&pct<100&&Math.random()<.55){paint(99);return}
+      if(pct>=100){
+        pct=100;clearInterval(timer);paint(100);
+        runs++;version++;
+        file.textContent="untitled_final_FINAL_v"+version+".blend";
+        stamp.textContent="FINAL_FINAL_v"+version+".png ✓";
+        stamp.classList.add("show");
+        tag.textContent="It was a jar. It is always a jar.";
+        status.textContent=runs===1
+          ?"Done. Immediately spotting one thing to fix."
+          :"Done again. That one thing is fixed. There is a new one thing.";
+        eta.textContent="ETA 00:00 (worth it)";
+        btn.disabled=false;
+        btn.innerHTML="▶&nbsp; Render again (you know you will)";
+        hint.textContent="Version "+version+" and counting. This is the pipeline.";
+        return;
+      }
+      paint(pct);
+    },reduced?30:95);
   });
-});
+})();
 
 /* gallery lightbox */
 var lightbox=document.getElementById("lightbox"),
