@@ -228,19 +228,6 @@ h1 .dot{color:var(--accent)}
 .hero-facts dd{margin:2px 0 0;font-weight:800;font-size:1.02rem}
 
 /* viewer */
-.viewer.jar-mode{background:#000}
-.viewer.jar-mode .stage{background:#000}
-.viewer.jar-mode .viewer-controls{background:#0a0510;border-top-color:#241331}
-/* Glass Jar is Brad's final render image, not a model: the
-   lighting / turntable / wireframe / reset controls only apply
-   to the Latitude and Phantom Gun, so they hide while the jar
-   tab is selected and return for the 3D models. */
-.viewer.jar-mode .sep-3d,.viewer.jar-mode #lightControls,.viewer.jar-mode #orbitControls{display:none}
-.stage .jar-render{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center;display:block;background:#000}
-.stage .jar-render[hidden]{display:none}
-.stage .jar-render.pop{animation:jar-pop .6s cubic-bezier(.22,1.4,.36,1) backwards}
-@keyframes jar-pop{0%{transform:scale(.96)}55%{transform:scale(1.02)}100%{transform:scale(1)}}
-@media (prefers-reduced-motion:reduce){.stage .jar-render.pop{animation:none}}
 .viewer{background:var(--dark);color:var(--dark-ink);border-radius:24px;overflow:hidden;box-shadow:var(--shadow);display:flex;flex-direction:column;min-height:560px;position:relative}
 .viewer-head{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 18px 0;font-size:.8rem;color:var(--dark-muted)}
 .viewer-head .mono{letter-spacing:.04em}
@@ -552,7 +539,6 @@ footer{border-top:3px dashed var(--teal)}
         </div>
         <div class="stage" id="stage">
           <img class="hero-render" id="heroRender" src="assets/asset-d4d735621d10.jpg" width="1920" height="1080" fetchpriority="high" decoding="async" alt="3D render of a moss-covered stone archway holding a swirling green glowing portal, seen head-on between dark standing stones in a grassy forest clearing at dusk">
-          <img class="jar-render" id="jarRender" data-src="assets/asset-4f02d45735a2.jpg" width="608" height="343" decoding="async" alt="Final 3D render of a glass jar with pink liquid, white constellation orbs and crackle lines, a blue lid and a blue-and-white striped straw, on a purple spotlight pool against black" hidden>
           <a class="hint" id="stageHint" href="#work">Environment · lighting · camera animation — see selected work ↓</a>
           <div class="err" id="glErr" role="alert"></div>
         </div>
@@ -560,15 +546,14 @@ footer{border-top:3px dashed var(--teal)}
           <div class="group" role="group" aria-label="Choose model">
             <button class="chip-btn" data-model="0" aria-pressed="true">Latitude</button>
             <button class="chip-btn" data-model="1" aria-pressed="false">Phantom Gun</button>
-            <button class="chip-btn" data-model="2" aria-pressed="false">Glass Jar</button>
           </div>
-          <span class="sep sep-3d" aria-hidden="true"></span>
+          <span class="sep" aria-hidden="true"></span>
           <div class="group" id="lightControls" role="group" aria-label="Lighting preset">
             <button class="chip-btn" data-light="studio" aria-pressed="true">Studio</button>
             <button class="chip-btn" data-light="sunset" aria-pressed="false">Sunset</button>
             <button class="chip-btn" data-light="neon" aria-pressed="false">Neon</button>
           </div>
-          <span class="sep sep-3d" aria-hidden="true"></span>
+          <span class="sep" aria-hidden="true"></span>
           <div class="group" id="orbitControls">
             <button class="chip-btn teal" id="spinBtn" aria-pressed="true">Turntable</button>
             <button class="chip-btn teal" id="wireBtn" aria-pressed="false">Wireframe</button>
@@ -1401,14 +1386,7 @@ var MODELS=[
   }},
   {url:"assets/asset-358bbfd87283.glb",title:"INTERACTIVE MODEL — PHANTOM GUN",label:"Phantom gun model",theta:0.38,maps:{
     "Material.024":{src:"assets/asset-fb6401af70ab.jpg",repeat:true,fallback:0x55663c}
-  }},
-  /* The Glass Jar is Brad's final Blender render, shown as an
-     image rather than a GLB: the web model never matched the
-     render's glass, crackle and straw materials, so the tab now
-     presents the render itself. It carries no src in the markup
-     (data-src only, like the videos) and loads on first selection
-     or at idle warm-up after the hero model. */
-  {render:"assets/asset-4f02d45735a2.jpg",title:"FINAL RENDER — GLASS JAR",label:"Glass Jar final render",maps:{}}
+  }}
 ];
 
 var stage=document.getElementById("stage"), errBox=document.getElementById("glErr");
@@ -1528,8 +1506,6 @@ var presets={
   neon:{label:"Neon lighting",key:0x9fd8ff,keyI:1.4,rim:0xff2fb3,rimI:20,fill:0x14e0d0,fillI:15,hemi:0.22,glow:0xff2fb3,exp:1.0}
 };
 var viewLabel=document.getElementById("viewLabel");
-/* remembered so returning from the Glass Jar render restores the
-   lighting preset name instead of leaving "Final render" up */
 var lightLabel=presets.studio.label;
 document.querySelectorAll("[data-light]").forEach(function(btn){
   btn.addEventListener("click",function(){
@@ -1612,7 +1588,7 @@ window.addEventListener("resize",resize);
 
 /* load Brad's models (meshopt-compressed), auto-frame each on the
    stage, and let visitors switch between them */
-var mixer=null,current=-1,shown=false,loading=-1,pendingShow=-1,jarShowing=false;
+var mixer=null,current=-1,shown=false,loading=-1,pendingShow=-1;
 var cache={};
 var loader=new THREE.GLTFLoader();
 loader.setMeshoptDecoder(MeshoptDecoder);
@@ -1744,15 +1720,6 @@ function frameDistance(radius){
   return Math.max(4.2,Math.min(9.5,fit*0.95));
 }
 
-var jarImg=document.getElementById("jarRender");
-/* The render image ships with data-src only (like the videos, so
-   the hosted runtime does not fetch it up front); attach the file
-   on first selection, at brick-toss time, or at idle warm-up. */
-function ensureJarImage(){
-  if(jarImg&&!jarImg.getAttribute("src"))
-    jarImg.src=jarImg.getAttribute("data-src")||MODELS[2].render;
-  return jarImg;
-}
 function markModelBtns(i){
   modelBtns.forEach(function(b){
     b.setAttribute("aria-pressed",String(Number(b.getAttribute("data-model"))===i));
@@ -1760,52 +1727,12 @@ function markModelBtns(i){
   });
 }
 var stageHint=document.getElementById("stageHint");
-/* Glass Jar tab: Brad's final render filling the stage. The 3D
-   canvas hides, orbit/lighting/turntable/wireframe/reset hide
-   with it (jar-mode CSS), and the render pops in gently — the
-   same overshoot feel as the jar's old pop-in, delayed half a
-   second when the brick/jumpscare transition is running so the
-   pop lands as the face drifts away. Reduced motion: instant. */
-function showRender(){
-  ensureJarImage();
-  if(current>=0&&cache[current])scene.remove(cache[current].group);
-  current=2;jarShowing=true;mixer=null;spinning=false;
-  spinBtn.setAttribute("aria-pressed","false");
-  stage.parentElement.classList.add("jar-mode");
-  stage.parentElement.setAttribute("aria-label","Final render: "+MODELS[2].label);
-  document.getElementById("viewerTitle").textContent=MODELS[2].title;
-  viewLabel.textContent="Final render";
-  stageHint.textContent="Glass Jar — final render";
-  stage.classList.remove("live");
-  renderer.domElement.style.display="none";
-  if(jarImg){
-    jarImg.hidden=false;
-    jarImg.classList.remove("pop");
-    if(!reduced){
-      jarImg.style.animationDelay=(typeof brickBusy!=="undefined"&&brickBusy)?"0.5s":"0s";
-      void jarImg.offsetWidth;
-      jarImg.classList.add("pop");
-    }
-  }
-  markModelBtns(2);
-  errBox.style.display="none";
-}
-
 function showModel(i){
   var entry=cache[i];
   if(current>=0&&cache[current])scene.remove(cache[current].group);
-  current=i;jarShowing=false;
+  current=i;
   scene.add(entry.group);
-  /* back to a 3D model: restore the dressed stage and every
-     control the Glass Jar render hid */
-  stage.parentElement.classList.remove("jar-mode");
-  floor.visible=ring.visible=true;
-  if(dust)dust.visible=true;
-  scene.background=null;
-  scene.fog.color.setHex(0x0b0f14);
   renderer.shadowMap.needsUpdate=true;
-  renderer.domElement.style.display="";
-  if(jarImg){jarImg.hidden=true;jarImg.classList.remove("pop")}
   if(shown)stage.classList.add("live");
   viewLabel.textContent=lightLabel;
   stageHint.textContent="Drag to orbit · Scroll or pinch to zoom";
@@ -1856,7 +1783,7 @@ function showModel(i){
     (function frame(){
       requestAnimationFrame(frame);
       var now=performance.now();
-      if(!stageVisible||jarShowing){lastNow=now;return}
+      if(!stageVisible){lastNow=now;return}
       /* cap at ~30fps while idle-spinning so the viewer never
          starves scrolling, video decode or image loading */
       if(!dragging&&now-lastRender<33)return;
@@ -1876,8 +1803,7 @@ function showModel(i){
       renderer.render(scene,camera);
     })();
     /* warm the cache so switching is instant, but only once the
-       page is idle — never in the first-load bandwidth burst.
-       The Glass Jar entry warms its render image the same way. */
+       page is idle — never in the first-load bandwidth burst */
     var warm=function(){MODELS.forEach(function(m,j){if(j!==i&&!cache[j])loadModel(j,false)})};
     if(window.requestIdleCallback)requestIdleCallback(warm,{timeout:6000});
     else setTimeout(warm,3000);
@@ -1895,9 +1821,6 @@ function showModel(i){
    in the background by the idle warm-up and stays one tap away. */
 var fallbackTried=false,lastModelDiag="",fallbackDiag="";
 function loadModel(i,show,attempt){
-  /* the Glass Jar is a render image, not a GLB: warm it on the
-     brick toss / idle warm-up, show it at the swap moment */
-  if(MODELS[i].render){ensureJarImage();if(show){pendingShow=-1;showRender()}return}
   attempt=attempt||0;
   if(attempt===0&&i===0){fallbackTried=false;fallbackDiag=""}
   if(cache[i]){if(show)showModel(i);return}
