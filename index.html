@@ -329,6 +329,8 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;mar
 .render-bar .mono{letter-spacing:.03em;word-break:break-word}
 .viewport{position:relative;border-radius:14px;overflow:hidden;background:#1d1226;aspect-ratio:16/9}
 .viewport img{width:100%;height:100%;object-fit:cover;display:block}
+.viewport video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block;opacity:0;transition:opacity .5s ease;pointer-events:none}
+.viewport video.show{opacity:1}
 .render-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr)}
 .render-tiles i{background:rgba(29,18,38,.86);border:1px solid rgba(255,246,233,.14);transition:opacity .45s ease}
 .render-tiles i.done{opacity:0}
@@ -902,6 +904,7 @@ body{background:var(--bg2)}
           <div class="group" id="orbitControls">
             <button class="chip-btn teal" id="spinBtn" aria-pressed="true">Turntable</button>
             <button class="chip-btn teal" id="wireBtn" aria-pressed="false">Wireframe</button>
+            <button class="chip-btn teal" id="clayBtn" aria-pressed="false">Clay view</button>
             <button class="chip-btn" id="resetBtn">Reset view</button>
           </div>
         </div>
@@ -1203,7 +1206,7 @@ body{background:var(--bg2)}
     <div class="sec-head">
       <div>
         <h2>Please do not press render</h2>
-        <p>Everything above started life as a grey blob, a reference folder and unjustified confidence. This button is how most of it ended — and it keeps finding more of them. It renders nothing real — your laptop is safe, mine has seen things.</p>
+        <p>Everything above started life as a grey blob, a reference folder and unjustified confidence. This button is how most of it ended — stills, loops, the lot — and it keeps finding more of them. It renders nothing real — your laptop is safe, mine has seen things.</p>
       </div>
     </div>
 
@@ -1215,6 +1218,7 @@ body{background:var(--bg2)}
         </div>
         <div class="viewport">
           <img id="renderImg" src="assets/asset-462f72e36459.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, waiting to be revealed tile by tile">
+          <video id="renderVideo" muted loop playsinline preload="none" aria-label="Glass Jar animation, playing once the fake render finishes"></video>
           <div class="render-tiles" id="renderTiles" aria-hidden="true"></div>
           <span class="viewport-tag" id="viewportTag">Something is in there. Probably a jar.</span>
           <span class="render-stamp" id="renderStamp" aria-hidden="true">Rendered ✓</span>
@@ -1522,20 +1526,26 @@ var half=words.map(function(w){return "<span>"+w+" "+paw+"</span>"}).join("");
 track.innerHTML=half+half;
 
 /* The render button: a fake Cycles render that reveals one of
-   the portfolio's own renders tile by tile, narrated by the
-   piece itself. The first press is always the jar (it was
-   promised); after that the rest of the portfolio queues up in
-   shuffled order, no repeats until every piece has had a turn,
-   then the queue refills. The ETA lies, it stalls at 99%, and
-   every finished render immediately spots one thing to fix —
-   so you render it again. Only the next piece in the queue is
-   ever preloaded, at idle time after a render completes, so
-   the panel never competes with the 3D model or the videos. */
+   the portfolio's own pieces tile by tile, narrated by the
+   piece itself. Most of the queue is animated: the poster is
+   revealed tile by tile, then the piece itself starts moving —
+   muted, looping — once the render "finishes". The first press
+   is always the jar (it was promised); after that the rest of
+   the portfolio queues up in shuffled order, no repeats until
+   every piece has had a turn, then the queue refills. The ETA
+   lies, it stalls at 99%, and every finished render immediately
+   spots one thing to fix — so you render it again. A video file
+   is only fetched when its turn comes (it loads during the tile
+   reveal); only the next piece is warmed up, at idle time after
+   a render completes, so the panel never competes with the 3D
+   model or the videos above. Reduced-motion and save-data
+   visitors get the poster, still, exactly as before. */
 (function(){
   var btn=document.getElementById("renderBtn");
   if(!btn)return;
   var tilesBox=document.getElementById("renderTiles"),
       img=document.getElementById("renderImg"),
+      vid=document.getElementById("renderVideo"),
       status=document.getElementById("renderStatus"),
       eta=document.getElementById("renderEta"),
       fill=document.getElementById("renderFill"),
@@ -1543,20 +1553,22 @@ track.innerHTML=half+half;
       tag=document.getElementById("viewportTag"),
       stamp=document.getElementById("renderStamp"),
       hint=document.getElementById("renderHint"),
-      tiles=[],order=[],runs=0,timer=0;
+      tiles=[],order=[],runs=0,timer=0,
+      saveData=!!(navigator.connection&&navigator.connection.saveData),
+      shouldPlay=false,inView=true,vidRetry=false,warmVid=null;
   for(var i=0;i<84;i++){var t=document.createElement("i");tilesBox.appendChild(t);tiles.push(t)}
   var PIECES=[
-    {title:"Glass Jar",src:"assets/asset-462f72e36459.jpg",
+    {title:"Glass Jar",src:"assets/asset-462f72e36459.jpg",video:"assets/asset-e6642b1b9963.mp4",
      alt:"Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, revealed tile by tile",
      lines:["Putting a whole drink in a jar, then outlining it. Twice.",
             "Crackling the glass on purpose. For style.",
             "Constellation orbs: placed. Straw: banded. Dignity: intact."]},
-    {title:"Portal in the Clearing",src:"assets/asset-831b1f9d4872.jpg",
-     alt:"3D render of a glowing green stone portal from a low angle across the grass, with rune-marked standing stones and pine trees under a pink dusk sky, revealed tile by tile",
+    {title:"Portal in the Clearing",src:"assets/asset-faa1c5fc82e3.jpg",video:"assets/asset-2b724d3bfe3a.mp4",
+     alt:"Still from the Portal in the Clearing animation: a glowing green stone portal between rune-marked standing stones in a grassy forest clearing, revealed tile by tile",
      lines:["Opening a portal in a clearing. The neighbours have questions.",
             "Mossing the archway by hand. Every rock. Twice.",
             "Portal glow spilling onto the grass. Closure still unclear."]},
-    {title:"Moonlit Village",src:"assets/asset-e2388ec09f41.jpg",
+    {title:"Moonlit Village",src:"assets/asset-e2388ec09f41.jpg",video:"assets/asset-37663afe896b.mp4",
      alt:"Still from the Moonlit Village flythrough: a foggy stylised village at night with glowing windows, bare trees and a clock tower under a full moon, revealed tile by tile",
      lines:["Fogging an entire village so nobody inspects the background houses.",
             "Lighting every window. The electricity bill is fictional.",
@@ -1581,21 +1593,51 @@ track.innerHTML=half+half;
      lines:["Scuffing beige plastic so it feels handled, not factory-fresh.",
             "Orange CRT bezel. The future, as imagined decades ago.",
             "Coiled cord: coiled. Keypad: labelled. Calls: none."]},
-    {title:"Neon Apartment",src:"assets/asset-082a83f2ef25.jpg",pos:"50% 40%",
+    {title:"Neon Apartment",src:"assets/asset-082a83f2ef25.jpg",video:"assets/asset-ce72d174d51d.mp4",pos:"50% 40%",
      alt:"Still from the Neon Apartment animation: a character with purple hair sitting at a window looking out at a neon-lit cyberpunk city, revealed tile by tile",
      lines:["Lighting an apartment exclusively with neon. Rent: emotional.",
             "Holographic city glow on the glass. Blinds: never.",
             "She is watching the city. The city is watching back."]},
-    {title:"Kitchen, Clay to Final",src:"assets/asset-4edd5364b39e.jpg",pos:"50% 58%",
+    {title:"Kitchen, Clay to Final",src:"assets/asset-4edd5364b39e.jpg",video:"assets/asset-cbb1391d0200.mp4",pos:"50% 58%",
      alt:"Still from the Kitchen, Clay to Final animation: a sunlit kitchen and dining room with wooden furniture, woven pendant lights and a dog by the louvred doors, revealed tile by tile",
      lines:["Starting as clay. The clay was already fine.",
             "Materials, pendant lights, sunlight through the louvres.",
             "Dog placed by the terrace. Dog has notes."]},
-    {title:"Telematics Device",src:"assets/asset-8bcf0dd0fb9b.jpg",
+    {title:"Telematics Device",src:"assets/asset-8bcf0dd0fb9b.jpg",video:"assets/asset-9f2d65a12a88.mp4",
      alt:"Still from the Telematics Device product film: a black vehicle tracking device under a spotlight, revealed tile by tile",
      lines:["Giving a vehicle tracker the hero shot of its life.",
             "Spotlight on. Satellite tracking, but make it cinema.",
-            "Rugged design, maximised. The truck approves."]}
+            "Rugged design, maximised. The truck approves."]},
+    {title:"Fearless — Character Animation",src:"assets/asset-d785944ce736.jpg",video:"assets/asset-023c5e1c1e4f.mp4",fit:"contain",
+     alt:"Still from the Fearless character animation: a stylised character with purple hair and an 'I'm Fearless' cap in a cropped jacket and streetwear, mid dance pose against a plain grey backdrop, revealed tile by tile",
+     lines:["Posing a character who has never once been fearful in her life.",
+            "Purple hair, cropped jacket, chain belt: attitude, rigged.",
+            "Kicked-out stance locked. Loop point: seamless, smug."]},
+    {title:"Mattress Foam, Twisted",src:"assets/asset-f34704fdafb3.jpg",video:"assets/asset-06db54b5ed1c.mp4",
+     alt:"Still from the Mattress Foam, Twisted animation: a roll of white foam twisted like a wrung-out towel against a lilac backdrop, revealed tile by tile",
+     lines:["Wringing out a foam roll like it owes me money.",
+            "Twist, hold, release. The foam has seen things.",
+            "Lilac backdrop. Spa energy. Structural violence."]},
+    {title:"Mattress, Ball Test",src:"assets/asset-330359344e8e.jpg",video:"assets/asset-7de6a06a3f78.mp4",
+     alt:"Still from the Mattress, Ball Test animation: a wooden ball resting on a white quilted mattress surface, revealed tile by tile",
+     lines:["Dropping a wooden ball on the quilted top. For science.",
+            "Every little square of quilting: modelled, judged.",
+            "Ball: unbothered. Mattress: supportive, literally."]},
+    {title:"Mattress Layers, Bending",src:"assets/asset-0b5421a5a281.jpg",video:"assets/asset-60bc7caaa8bf.mp4",pos:"50% 62%",
+     alt:"Still from the Mattress Layers, Bending animation: a layered foam slab with a blue top layer bending in a smooth curve against white, revealed tile by tile",
+     lines:["Bending the layer stack to prove it can. It can.",
+            "Blue top, wavy middle, firm base — a foam sandwich.",
+            "Flexibility: demonstrated. Spine: jealous."]},
+    {title:"Foam Waves, Up Close",src:"assets/asset-9d30538286c6.jpg",video:"assets/asset-38133e6e6f91.mp4",
+     alt:"Still from the Foam Waves, Up Close animation: a close-up of sculpted white foam waves and swirls rolling toward a navy backdrop, revealed tile by tile",
+     lines:["Sculpting foam into waves. The ocean, but supportive.",
+            "Swirls, ridges, tiny speckles — texture doing cardio.",
+            "Navy backdrop for drama. It is still just foam."]},
+    {title:"Mattress, The Bedroom Film",src:"assets/asset-7a7ca517735a.jpg",video:"assets/asset-9ba01743367b.mp4",pos:"50% 55%",
+     alt:"Still from the Mattress, The Bedroom Film animation: a purple mattress on a wooden bed frame in a styled bedroom with nightstands, pendant lights and a plant, revealed tile by tile",
+     lines:["Giving a mattress a full bedroom and a camera crew.",
+            "Nightstands styled. Plant placed. Nobody sleeps here.",
+            "Purple mattress, hero shot. Eight hours of research."]}
   ];
   function shuffled(list){
     var a=list.slice();
@@ -1612,13 +1654,54 @@ track.innerHTML=half+half;
     return queue.shift();
   }
   function preloadNext(){
-    if(!queue.length)return;
-    if(navigator.connection&&navigator.connection.saveData)return;
-    var src=queue[0].src;
-    var load=function(){var im=new Image();im.decoding="async";if("fetchPriority" in im)im.fetchPriority="low";im.src=src};
+    if(!queue.length||saveData)return;
+    var nxt=queue[0];
+    var load=function(){
+      var im=new Image();im.decoding="async";if("fetchPriority" in im)im.fetchPriority="low";im.src=nxt.src;
+      /* warm the next video's metadata only — the file itself is
+         fetched when its turn comes, during the tile reveal */
+      if(nxt.video&&!reduced){
+        if(warmVid){warmVid.removeAttribute("src");warmVid.load()}
+        warmVid=document.createElement("video");
+        warmVid.muted=true;warmVid.preload="metadata";warmVid.src=nxt.video;
+      }
+    };
     if(window.requestIdleCallback)requestIdleCallback(load,{timeout:2500});
     else setTimeout(load,600);
   }
+  function stopVideo(){
+    shouldPlay=false;
+    vid.pause();
+    vid.classList.remove("show");
+    if(vid.getAttribute("src")){vid.removeAttribute("src");vid.load()}
+  }
+  function playVideo(){
+    if(!shouldPlay||!inView||document.hidden)return;
+    var p=vid.play();
+    if(p&&p.catch)p.catch(function(){});
+  }
+  /* the poster stays up until frames are actually moving */
+  vid.addEventListener("playing",function(){if(shouldPlay)vid.classList.add("show")});
+  vid.addEventListener("error",function(){
+    if(!current.video||!vid.getAttribute("src")||vidRetry)return;
+    vidRetry=true;
+    setTimeout(function(){
+      if(!vid.getAttribute("src"))return;
+      vid.src=current.video;vid.load();playVideo();
+    },900);
+  },true);
+  /* pause off-screen, resume when scrolled back to */
+  if("IntersectionObserver" in window){
+    new IntersectionObserver(function(entries){
+      entries.forEach(function(en){
+        inView=en.isIntersecting;
+        if(inView)playVideo();else vid.pause();
+      });
+    },{threshold:0.1}).observe(tilesBox.parentNode);
+  }
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden)vid.pause();else playVideo();
+  });
   function stages(){
     return [
       [0,"Deleting the default cube. He had a family.","ETA 00:04"],
@@ -1643,6 +1726,7 @@ track.innerHTML=half+half;
   btn.addEventListener("click",function(){
     if(started)current=nextPiece();
     started=true;
+    stopVideo();
     btn.disabled=true;
     btn.textContent="Rendering… do not touch anything";
     stamp.classList.remove("show");
@@ -1654,8 +1738,21 @@ track.innerHTML=half+half;
        one; the render itself gives it time to arrive */
     img.removeAttribute("data-retry");
     img.alt=current.alt;
+    img.style.objectFit=current.fit||"cover";
     img.style.objectPosition=current.pos||"50% 50%";
     if(img.getAttribute("src")!==current.src)img.src=current.src;
+    /* start fetching this piece's video now so it is ready to
+       move the moment the last tile lands; the poster above is
+       what the tiles reveal */
+    vidRetry=false;
+    vid.style.objectFit=current.fit||"cover";
+    vid.style.objectPosition=current.pos||"50% 50%";
+    vid.setAttribute("aria-label",current.title+" animation, playing once the fake render finishes");
+    if(current.video&&!reduced&&!saveData){
+      vid.muted=true;vid.loop=true;vid.playsInline=true;vid.preload="auto";
+      vid.src=current.video;
+      vid.load();
+    }
     clearInterval(timer);
     timer=setInterval(function(){
       /* brisk at first, then the classic crawl into 99% */
@@ -1666,10 +1763,16 @@ track.innerHTML=half+half;
         runs++;
         stamp.classList.add("show");
         tag.textContent=current.title;
+        var moving=!!current.video&&!reduced&&!saveData;
         status.textContent=runs===1
-          ?"Done. It was a jar. Immediately spotting one thing to fix."
-          :"Done again. That one thing is fixed. There is a new one thing.";
+          ?(moving?"Done. It was a jar — and it moves. Immediately spotting one thing to fix."
+                  :"Done. It was a jar. Immediately spotting one thing to fix.")
+          :(moving?"Done again — and it's moving. That one thing is fixed. There is a new one thing."
+                  :"Done again. That one thing is fixed. There is a new one thing.");
         eta.textContent="ETA 00:00 (worth it)";
+        /* the render is done: let it move */
+        shouldPlay=moving;
+        playVideo();
         btn.disabled=false;
         btn.innerHTML="▶&nbsp; Render again (you know you will)";
         hint.textContent=queue.length
@@ -1727,7 +1830,7 @@ document.addEventListener("keydown",function(e){
    image-retry note in <head>) instead of sitting dead behind its
    poster. */
 var saveData=!!(navigator.connection&&navigator.connection.saveData);
-document.querySelectorAll("video").forEach(function(vid){
+document.querySelectorAll("video:not(#renderVideo)").forEach(function(vid){
   var userControlled=false;
   function ensureSrc(){
     var src=vid.getAttribute("data-src");
@@ -1968,7 +2071,7 @@ document.querySelectorAll("[data-light]").forEach(function(btn){
     ringMat.emissive.setHex(p.glow);
     renderer.toneMappingExposure=p.exp;
     lightLabel=p.label;
-    viewLabel.textContent=p.label;
+    viewLabel.textContent=clayOn?"Clay view":p.label;
   });
 });
 
@@ -1987,6 +2090,44 @@ wireBtn.addEventListener("click",function(){
   wireOn=wireBtn.getAttribute("aria-pressed")!=="true";
   wireBtn.setAttribute("aria-pressed",String(wireOn));
   modelMats.forEach(function(m){m.wireframe=wireOn});
+  if(clayMat)clayMat.wireframe=wireOn;
+});
+
+/* Clay view: one shared matte clay material swapped onto every
+   mesh of the shown model — no textures, no colours, just form
+   under the studio lights. Each mesh's original material(s) are
+   recorded at load time (see prepare) and restored exactly when
+   clay is toggled off. The toggle survives model switching:
+   showModel reapplies it to whichever model comes on stage.
+   Wireframe composes with it via the shared material. */
+var clayOn=false,clayMat=null;
+function getClayMat(){
+  if(!clayMat){
+    clayMat=new THREE.MeshStandardMaterial({
+      color:0xc9bda6,roughness:0.96,metalness:0,
+      side:THREE.DoubleSide,envMapIntensity:0.35
+    });
+    clayMat.name="clay";
+  }
+  clayMat.wireframe=wireOn;
+  return clayMat;
+}
+function applyClay(){
+  var entry=(typeof cache!=="undefined"&&current>=0)?cache[current]:null;
+  if(!entry||!entry.meshes)return;
+  entry.meshes.forEach(function(rec){
+    rec.mesh.material=clayOn
+      ?(Array.isArray(rec.orig)?rec.orig.map(function(){return getClayMat()}):getClayMat())
+      :rec.orig;
+  });
+  renderer.shadowMap.needsUpdate=true;
+}
+var clayBtn=document.getElementById("clayBtn");
+clayBtn.addEventListener("click",function(){
+  clayOn=clayBtn.getAttribute("aria-pressed")!=="true";
+  clayBtn.setAttribute("aria-pressed",String(clayOn));
+  applyClay();
+  viewLabel.textContent=clayOn?"Clay view":lightLabel;
 });
 document.getElementById("resetBtn").addEventListener("click",function(){
   theta=HOME.theta;phi=HOME.phi;dist=HOME.dist;
@@ -2145,11 +2286,15 @@ function prepare(gltf,modelIndex){
     }
     return m;
   }
+  var meshes=[];
   root.traverse(function(o){
     if(o.isMesh){
       o.castShadow=true;o.receiveShadow=true;
       if(Array.isArray(o.material))o.material=o.material.map(adapt);
       else o.material=adapt(o.material);
+      /* remember the finished material(s) so Clay view can swap
+         them out and put them back exactly */
+      meshes.push({mesh:o,orig:o.material});
       (Array.isArray(o.material)?o.material:[o.material]).forEach(function(m){
         if(m&&mats.indexOf(m)===-1)mats.push(m);
       });
@@ -2158,7 +2303,7 @@ function prepare(gltf,modelIndex){
   var group=new THREE.Group();
   group.add(root);
   var radius=box.getSize(new THREE.Vector3()).length()/2;
-  return {group:group,mats:mats,radius:radius,animations:gltf.animations||[]};
+  return {group:group,mats:mats,meshes:meshes,radius:radius,animations:gltf.animations||[]};
 }
 
 function frameDistance(radius){
@@ -2183,10 +2328,11 @@ function showModel(i){
   scene.add(entry.group);
   renderer.shadowMap.needsUpdate=true;
   if(shown)stage.classList.add("live");
-  viewLabel.textContent=lightLabel;
+  viewLabel.textContent=clayOn?"Clay view":lightLabel;
   stageHint.textContent="Drag to orbit · Scroll or pinch to zoom";
   modelMats=entry.mats;
   modelMats.forEach(function(m){m.wireframe=wireOn});
+  applyClay();
   mixer=null;
   if(entry.animations.length){
     /* a fresh mixer on every selection replays any clips from
@@ -2220,7 +2366,7 @@ function showModel(i){
     stage.insertBefore(renderer.domElement,stage.firstChild);
     stage.classList.add("live");
     document.getElementById("viewerControls").hidden=false;
-    viewLabel.textContent=lightLabel;
+    viewLabel.textContent=clayOn?"Clay view":lightLabel;
     stageHint.removeAttribute("href");
     stageHint.textContent="Drag to orbit · Scroll or pinch to zoom";
     resize();
