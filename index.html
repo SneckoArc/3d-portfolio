@@ -328,7 +328,7 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;mar
 .render-tiles{position:absolute;inset:0;display:grid;grid-template-columns:repeat(12,1fr);grid-template-rows:repeat(7,1fr)}
 .render-tiles i{background:rgba(29,18,38,.86);border:1px solid rgba(255,246,233,.14);transition:opacity .45s ease}
 .render-tiles i.done{opacity:0}
-.viewport-tag{position:absolute;left:12px;bottom:12px;z-index:2;font-size:.75rem;color:#fff6e9;background:rgba(8,5,12,.68);padding:6px 11px;border-radius:999px}
+.viewport-tag{position:absolute;left:12px;bottom:12px;z-index:2;max-width:calc(100% - 24px);font-size:.75rem;color:#fff6e9;background:rgba(8,5,12,.68);padding:6px 11px;border-radius:999px}
 .render-stamp{position:absolute;z-index:3;top:16px;right:14px;padding:7px 14px;background:#fffdf8;color:#7c2d5e;border:3px solid #7c2d5e;border-radius:999px;font-weight:900;font-size:clamp(.82rem,2.6vw,1.05rem);transform:rotate(6deg) scale(.4);opacity:0;box-shadow:3px 4px 0 rgba(0,0,0,.35);pointer-events:none;transition:transform .35s cubic-bezier(.22,1.5,.36,1),opacity .2s ease}
 .render-stamp.show{opacity:1;transform:rotate(-5deg) scale(1)}
 .render-status{display:flex;justify-content:space-between;gap:16px;align-items:baseline;margin:16px 2px 8px;min-height:1.55em}
@@ -881,7 +881,7 @@ footer{border-top:3px dashed var(--teal)}
     <div class="sec-head">
       <div>
         <h2>Please do not press render</h2>
-        <p>Everything above started life as a grey blob, a reference folder and unjustified confidence. This button is how most of it ended. It renders nothing real — your laptop is safe, mine has seen things.</p>
+        <p>Everything above started life as a grey blob, a reference folder and unjustified confidence. This button is how most of it ended — and it keeps finding more of them. It renders nothing real — your laptop is safe, mine has seen things.</p>
       </div>
     </div>
 
@@ -892,7 +892,7 @@ footer{border-top:3px dashed var(--teal)}
           <span class="mono">Samples: too many · Denoiser: hopeful</span>
         </div>
         <div class="viewport">
-          <img src="assets/asset-462f72e36459.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, waiting to be revealed tile by tile">
+          <img id="renderImg" src="assets/asset-462f72e36459.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, waiting to be revealed tile by tile">
           <div class="render-tiles" id="renderTiles" aria-hidden="true"></div>
           <span class="viewport-tag" id="viewportTag">Something is in there. Probably a jar.</span>
           <span class="render-stamp" id="renderStamp" aria-hidden="true">Rendered ✓</span>
@@ -1232,14 +1232,21 @@ var track=document.getElementById("stripTrack");
 var half=words.map(function(w){return "<span>"+w+" <i></i></span>"}).join("");
 track.innerHTML=half+half;
 
-/* The render button: a fake Cycles render that reveals the jar
-   tile by tile, narrated by the portfolio itself. The ETA lies,
-   it stalls at 99%, and every finished render immediately spots
-   one thing to fix — so you render it again. */
+/* The render button: a fake Cycles render that reveals one of
+   the portfolio's own renders tile by tile, narrated by the
+   piece itself. The first press is always the jar (it was
+   promised); after that the rest of the portfolio queues up in
+   shuffled order, no repeats until every piece has had a turn,
+   then the queue refills. The ETA lies, it stalls at 99%, and
+   every finished render immediately spots one thing to fix —
+   so you render it again. Only the next piece in the queue is
+   ever preloaded, at idle time after a render completes, so
+   the panel never competes with the 3D model or the videos. */
 (function(){
   var btn=document.getElementById("renderBtn");
   if(!btn)return;
   var tilesBox=document.getElementById("renderTiles"),
+      img=document.getElementById("renderImg"),
       status=document.getElementById("renderStatus"),
       eta=document.getElementById("renderEta"),
       fill=document.getElementById("renderFill"),
@@ -1249,18 +1256,93 @@ track.innerHTML=half+half;
       hint=document.getElementById("renderHint"),
       tiles=[],order=[],runs=0,timer=0;
   for(var i=0;i<84;i++){var t=document.createElement("i");tilesBox.appendChild(t);tiles.push(t)}
-  var STAGES=[
-    [0,"Deleting the default cube. He had a family.","ETA 00:04"],
-    [12,"Opening a portal in a clearing. The neighbours have questions.","ETA 00:37"],
-    [28,"Putting a whole drink in a jar, then outlining it. Twice.","ETA 02:47"],
-    [44,"Fogging an entire village so nobody inspects the background houses.","ETA yes"],
-    [60,"Polishing a sci-fi helmet nobody will ever wear.","ETA 00:12"],
-    [74,"Teaching a character to be fearless at 24 frames a second.","ETA 00:03"],
-    [88,"Giving a vehicle tracker the hero shot of its life.","ETA 00:01"],
-    [96,"Admiring the kitchen clay render. It was already fine.","ETA 00:01"],
-    [99,"The last tile is thinking about it.","ETA emotionally, forever"]
+  var PIECES=[
+    {title:"Glass Jar",src:"assets/asset-462f72e36459.jpg",
+     alt:"Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, revealed tile by tile",
+     lines:["Putting a whole drink in a jar, then outlining it. Twice.",
+            "Crackling the glass on purpose. For style.",
+            "Constellation orbs: placed. Straw: banded. Dignity: intact."]},
+    {title:"Portal in the Clearing",src:"assets/asset-831b1f9d4872.jpg",
+     alt:"3D render of a glowing green stone portal from a low angle across the grass, with rune-marked standing stones and pine trees under a pink dusk sky, revealed tile by tile",
+     lines:["Opening a portal in a clearing. The neighbours have questions.",
+            "Mossing the archway by hand. Every rock. Twice.",
+            "Portal glow spilling onto the grass. Closure still unclear."]},
+    {title:"Moonlit Village",src:"assets/asset-e2388ec09f41.jpg",
+     alt:"Still from the Moonlit Village flythrough: a foggy stylised village at night with glowing windows, bare trees and a clock tower under a full moon, revealed tile by tile",
+     lines:["Fogging an entire village so nobody inspects the background houses.",
+            "Lighting every window. The electricity bill is fictional.",
+            "Moon: full. Clock tower: smug about it."]},
+    {title:"Modern Villa at Dusk",src:"assets/asset-40cb1d044c1b.jpg",
+     alt:"Architectural render of a modern two-storey villa at dusk, with a timber-clad upper floor, full-height glass ground floor and a tiled swimming pool in the foreground, revealed tile by tile",
+     lines:["Filling the pool at dusk. Nobody will swim. It is arch-viz.",
+            "Timber cladding, glass walls, blue hour — the holy trinity.",
+            "Warm light spilling out. The neighbours are jealous and fictional."]},
+    {title:"Modern Villa at Dusk · interior",src:"assets/asset-140b5e1875a3.jpg",
+     alt:"Architectural interior render of the villa's living space with a pale sectional sofa, walnut-panelled wall and dining area beyond, beside full-height glass doors reflecting the evening pool, revealed tile by tile",
+     lines:["Arranging cushions nobody will sit on.",
+            "Walnut, pale stone, marble wall — restraint, but expensive.",
+            "Reflecting the pool in the glass doors. Showing off, quietly."]},
+    {title:"Sci-Fi Helmet",src:"assets/asset-3e9590af5577.jpg",
+     alt:"3D render of a sci-fi helmet in profile against black, with a grey camouflage shell, stencilled decals, a black face plate and a glowing red circular eye ring, revealed tile by tile",
+     lines:["Polishing a sci-fi helmet nobody will ever wear.",
+            "Camo, decals, warning marks — danger, but tidy.",
+            "Red eye ring: glowing. Menace: calibrated."]},
+    {title:"Hurgson Vidlink 201-B",src:"assets/asset-b8a97f82f8ab.jpg",
+     alt:"3D render of a retro beige video phone against black, with an orange-framed CRT screen, Hurgson branding, a numeric keypad and a handset resting on the side, revealed tile by tile",
+     lines:["Scuffing beige plastic so it feels handled, not factory-fresh.",
+            "Orange CRT bezel. The future, as imagined decades ago.",
+            "Coiled cord: coiled. Keypad: labelled. Calls: none."]},
+    {title:"Neon Apartment",src:"assets/asset-082a83f2ef25.jpg",pos:"50% 40%",
+     alt:"Still from the Neon Apartment animation: a character with purple hair sitting at a window looking out at a neon-lit cyberpunk city, revealed tile by tile",
+     lines:["Lighting an apartment exclusively with neon. Rent: emotional.",
+            "Holographic city glow on the glass. Blinds: never.",
+            "She is watching the city. The city is watching back."]},
+    {title:"Kitchen, Clay to Final",src:"assets/asset-4edd5364b39e.jpg",pos:"50% 58%",
+     alt:"Still from the Kitchen, Clay to Final animation: a sunlit kitchen and dining room with wooden furniture, woven pendant lights and a dog by the louvred doors, revealed tile by tile",
+     lines:["Starting as clay. The clay was already fine.",
+            "Materials, pendant lights, sunlight through the louvres.",
+            "Dog placed by the terrace. Dog has notes."]},
+    {title:"Telematics Device",src:"assets/asset-8bcf0dd0fb9b.jpg",
+     alt:"Still from the Telematics Device product film: a black vehicle tracking device under a spotlight, revealed tile by tile",
+     lines:["Giving a vehicle tracker the hero shot of its life.",
+            "Spotlight on. Satellite tracking, but make it cinema.",
+            "Rugged design, maximised. The truck approves."]}
   ];
-  function paint(pct){
+  function shuffled(list){
+    var a=list.slice();
+    for(var j=a.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),tmp=a[j];a[j]=a[r];a[r]=tmp}
+    return a;
+  }
+  var current=PIECES[0],queue=shuffled(PIECES.slice(1)),started=false;
+  function nextPiece(){
+    if(!queue.length){
+      queue=shuffled(PIECES);
+      /* a refilled queue never opens with the piece just shown */
+      if(queue[0]===current){var tmp=queue[0];queue[0]=queue[1];queue[1]=tmp}
+    }
+    return queue.shift();
+  }
+  function preloadNext(){
+    if(!queue.length)return;
+    if(navigator.connection&&navigator.connection.saveData)return;
+    var src=queue[0].src;
+    var load=function(){var im=new Image();im.decoding="async";if("fetchPriority" in im)im.fetchPriority="low";im.src=src};
+    if(window.requestIdleCallback)requestIdleCallback(load,{timeout:2500});
+    else setTimeout(load,600);
+  }
+  function stages(){
+    return [
+      [0,"Deleting the default cube. He had a family.","ETA 00:04"],
+      [12,current.lines[0],"ETA 00:37"],
+      [32,current.lines[1],"ETA 02:47"],
+      [52,current.lines[2],"ETA yes"],
+      [72,"Denoising. The noise had character, but here we are.","ETA 00:12"],
+      [88,"Checking the one thing. It is still there.","ETA 00:01"],
+      [96,"Admiring it early. Dangerous habit.","ETA 00:01"],
+      [99,"The last tile is thinking about it.","ETA emotionally, forever"]
+    ];
+  }
+  function paint(pct,STAGES){
     fill.style.width=pct+"%";
     bar.setAttribute("aria-valuenow",String(Math.round(pct)));
     var n=Math.floor(order.length*pct/100);
@@ -1270,34 +1352,44 @@ track.innerHTML=half+half;
     if(pct<100){status.textContent=stage[1];eta.textContent=stage[2]}
   }
   btn.addEventListener("click",function(){
+    if(started)current=nextPiece();
+    started=true;
     btn.disabled=true;
     btn.textContent="Rendering… do not touch anything";
     stamp.classList.remove("show");
-    tag.textContent="Rendering. The jar is emerging.";
-    order=tiles.map(function(_,k){return k});
-    for(var j=order.length-1;j>0;j--){var r=Math.floor(Math.random()*(j+1)),tmp=order[j];order[j]=order[r];order[r]=tmp}
-    var pct=0;
-    paint(0);
+    tag.textContent="Rendering. Something is emerging.";
+    order=shuffled(tiles.map(function(_,k){return k}));
+    var STAGES=stages(),pct=0;
+    paint(0,STAGES);
+    /* swap the still only once the tiles have covered the old
+       one; the render itself gives it time to arrive */
+    img.removeAttribute("data-retry");
+    img.alt=current.alt;
+    img.style.objectPosition=current.pos||"50% 50%";
+    if(img.getAttribute("src")!==current.src)img.src=current.src;
     clearInterval(timer);
     timer=setInterval(function(){
       /* brisk at first, then the classic crawl into 99% */
       pct+=pct<70?2.4+Math.random()*3.4:pct<96?.8+Math.random()*1.4:.16;
-      if(pct>=99&&pct<100&&Math.random()<.55){paint(99);return}
+      if(pct>=99&&pct<100&&Math.random()<.55){paint(99,STAGES);return}
       if(pct>=100){
-        pct=100;clearInterval(timer);paint(100);
+        pct=100;clearInterval(timer);paint(100,STAGES);
         runs++;
         stamp.classList.add("show");
-        tag.textContent="It was a jar. It is always a jar.";
+        tag.textContent=current.title;
         status.textContent=runs===1
-          ?"Done. Immediately spotting one thing to fix."
+          ?"Done. It was a jar. Immediately spotting one thing to fix."
           :"Done again. That one thing is fixed. There is a new one thing.";
         eta.textContent="ETA 00:00 (worth it)";
         btn.disabled=false;
         btn.innerHTML="▶&nbsp; Render again (you know you will)";
-        hint.textContent="Again? This is the pipeline.";
+        hint.textContent=queue.length
+          ?queue.length+" more in the queue. All of them absolutely final."
+          :"Queue empty. It will refill itself out of spite.";
+        preloadNext();
         return;
       }
-      paint(pct);
+      paint(pct,STAGES);
     },reduced?30:95);
   });
 })();
