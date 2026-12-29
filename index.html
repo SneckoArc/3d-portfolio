@@ -714,9 +714,125 @@ footer::before{
   .viewer{box-shadow:0 0 0 4px var(--sticker),7px 8px 0 color-mix(in srgb,var(--pink) 65%,transparent),var(--shadow)}
   .render-panel,.sheet-card,.patch,.save{box-shadow:0 0 0 4px var(--sticker),7px 8px 0 color-mix(in srgb,var(--pink) 55%,transparent)}
 }
+
+/* ---- scroll-reactive background ----
+   A fixed stage behind everything whose colours are interpolated
+   between section palettes by the script at the end of the page
+   (cream-blonde hero -> soft pink gallery -> plum dusk for
+   animations/render -> blonde player stats -> plum save point;
+   dark mode runs the same journey in deep plum). Every light
+   stop stays pastel so the plum ink on top keeps its contrast,
+   and the cards were already solid. Layers move with transform
+   only: two halftone dot fields at different speeds, a checker
+   ribbon, soft accent glows, drifting paws/sparkles and a huge
+   outlined "burenyuu~" sliding sideways as you descend. With no
+   JS (or reduced motion) it rests as the hero palette. */
+body{background:var(--bg2)}
+.scroll-bg{
+  --bg-a-rgb:255 246 233; --bg-b-rgb:255 227 194; --bg-accent-rgb:255 158 184;
+  --bg-glow-opacity:.55; --bg-checker-opacity:.06;
+  position:fixed;inset:0;z-index:0;overflow:hidden;pointer-events:none;
+  background:linear-gradient(165deg,rgb(var(--bg-a-rgb)),rgb(var(--bg-b-rgb)) 78%);
+}
+@media (prefers-color-scheme:dark){
+  .scroll-bg{--bg-a-rgb:34 16 43;--bg-b-rgb:51 26 61;--bg-accent-rgb:255 158 184}
+}
+.scroll-bg>*{position:absolute;pointer-events:none}
+.bg-glow{
+  inset:0;opacity:var(--bg-glow-opacity);
+  background:
+    radial-gradient(58% 46% at 12% 6%,rgb(var(--bg-accent-rgb)/.42),transparent 70%),
+    radial-gradient(52% 44% at 92% 88%,rgb(242 197 114/.38),transparent 70%),
+    radial-gradient(40% 34% at 78% 18%,rgb(var(--bg-accent-rgb)/.22),transparent 70%);
+}
+.bg-orb{border-radius:50%;will-change:transform}
+.bg-orb-a{width:58vmin;height:58vmin;left:-18vmin;top:-14vmin;background:radial-gradient(circle,rgb(var(--bg-accent-rgb)/.34),transparent 68%)}
+.bg-orb-b{width:66vmin;height:66vmin;right:-24vmin;bottom:-20vmin;background:radial-gradient(circle,rgb(242 197 114/.30),transparent 68%)}
+.bg-dots{inset:-64px;will-change:transform}
+.bg-dots-1{
+  background-image:radial-gradient(rgb(var(--bg-accent-rgb)/.30) 1.6px,transparent 1.8px);
+  background-size:22px 22px;
+}
+.bg-dots-2{
+  background-image:radial-gradient(rgb(124 45 94/.16) 2.4px,transparent 2.6px);
+  background-size:46px 46px;background-position:11px 23px;
+}
+@media (prefers-color-scheme:dark){.bg-dots-2{background-image:radial-gradient(rgb(255 158 184/.20) 2.4px,transparent 2.6px)}}
+.bg-checker{
+  left:-22%;right:-22%;top:64%;height:170px;opacity:var(--bg-checker-opacity);
+  background:repeating-conic-gradient(var(--plum) 0 25%,var(--sticker) 0 50%);
+  background-size:30px 30px;transform:rotate(-4deg);will-change:transform;
+  -webkit-mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent);
+  mask-image:linear-gradient(180deg,transparent,#000 32%,#000 68%,transparent);
+}
+.bg-word{
+  left:0;top:66%;white-space:nowrap;line-height:1;
+  font-family:"M PLUS Rounded 1c","Nunito",sans-serif;font-weight:800;
+  font-size:clamp(7rem,19vw,17rem);letter-spacing:-.02em;
+  color:transparent;-webkit-text-stroke:2.5px rgb(var(--bg-accent-rgb)/.34);
+  transform:rotate(-3deg);will-change:transform;user-select:none;
+}
+.bg-float{
+  top:0;width:var(--s,40px);height:var(--s,40px);
+  color:rgb(var(--bg-accent-rgb)/.55);fill:currentColor;
+  transform:translateY(calc(var(--top,20)*1vh)) rotate(var(--rot,0deg));
+  will-change:transform;
+}
+.bg-float.star{
+  width:auto;height:auto;font-size:var(--s,28px);line-height:1;
+  color:rgb(242 197 114/.75);
+}
+.bg-float.plum{color:rgb(124 45 94/.34)}
+@media (prefers-color-scheme:dark){.bg-float.plum{color:rgb(255 158 184/.40)}}
+@media(max-width:640px){
+  .bg-float.hide-sm{display:none}
+  .bg-checker{height:120px}
+  .bg-word{top:72%}
+}
+.watermark{will-change:transform,opacity}
+
+/* paw progress trail along the very top edge */
+.scroll-progress{
+  position:fixed;top:0;left:0;right:0;height:6px;z-index:70;pointer-events:none;
+  background:repeating-linear-gradient(90deg,var(--eye) 0 26px,var(--pink) 26px 52px,var(--blonde) 52px 78px,var(--plum) 78px 104px);
+  transform:scaleX(0);transform-origin:left center;will-change:transform;
+}
+.scroll-paw{
+  position:fixed;top:3px;left:0;z-index:71;width:27px;height:27px;pointer-events:none;
+  display:grid;place-items:center;background:var(--sticker);border:2px solid var(--plum);
+  border-radius:50%;box-shadow:2px 2px 0 color-mix(in srgb,var(--pink) 75%,transparent);
+  will-change:transform;
+}
+.scroll-paw svg{width:17px;height:17px;fill:var(--eye)}
+@media (prefers-reduced-motion:reduce){
+  .scroll-progress,.scroll-paw{display:none}
+  .bg-float,.bg-dots,.bg-orb,.bg-word,.bg-checker{will-change:auto}
+}
 </style>
 </head>
 <body>
+<div class="scroll-bg" id="scrollBg" aria-hidden="true">
+  <div class="bg-glow"></div>
+  <div class="bg-orb bg-orb-a" id="bgOrbA"></div>
+  <div class="bg-orb bg-orb-b" id="bgOrbB"></div>
+  <div class="bg-checker" id="bgChecker"></div>
+  <div class="bg-word" id="bgWord">burenyuu~ burenyuu~</div>
+  <div class="bg-dots bg-dots-2" id="bgDots2"></div>
+  <div class="bg-dots bg-dots-1" id="bgDots1"></div>
+  <svg width="0" height="0" style="position:absolute" focusable="false"><symbol id="pawShape" viewBox="0 0 100 100"><ellipse cx="50" cy="68" rx="22" ry="18"/><ellipse cx="22" cy="42" rx="10" ry="14" transform="rotate(-18 22 42)"/><ellipse cx="42" cy="30" rx="10" ry="15" transform="rotate(-6 42 30)"/><ellipse cx="62" cy="30" rx="10" ry="15" transform="rotate(6 62 30)"/><ellipse cx="80" cy="44" rx="10" ry="14" transform="rotate(18 80 44)"/></symbol></svg>
+  <svg class="bg-float" style="left:3.5%;--top:16;--s:46px;--rot:-16deg" data-speed=".10" data-phase="0" focusable="false"><use href="#pawShape"/></svg>
+  <span class="bg-float star" style="left:8%;--top:58;--s:30px;--rot:12deg" data-speed=".14" data-phase="1.7">✦</span>
+  <svg class="bg-float plum" style="left:1.8%;--top:82;--s:34px;--rot:14deg" data-speed=".06" data-phase="3.1" focusable="false"><use href="#pawShape"/></svg>
+  <span class="bg-float star" style="right:5%;left:auto;--top:12;--s:24px;--rot:-10deg" data-speed=".12" data-phase="2.4">✦</span>
+  <svg class="bg-float" style="right:3%;left:auto;--top:44;--s:52px;--rot:18deg" data-speed=".08" data-phase="4.2" focusable="false"><use href="#pawShape"/></svg>
+  <span class="bg-float star" style="right:9%;left:auto;--top:78;--s:34px;--rot:8deg" data-speed=".15" data-phase=".6">✦</span>
+  <svg class="bg-float plum" style="left:12%;--top:34;--s:26px;--rot:-8deg" data-speed=".05" data-phase="5.3" focusable="false"><use href="#pawShape"/></svg>
+  <span class="bg-float hide-sm star" style="left:46%;--top:8;--s:20px;--rot:16deg" data-speed=".11" data-phase="2.9">✦</span>
+  <svg class="bg-float hide-sm" style="right:14%;left:auto;--top:64;--s:30px;--rot:-20deg" data-speed=".07" data-phase="1.1" focusable="false"><use href="#pawShape"/></svg>
+  <span class="bg-float hide-sm star plum" style="left:20%;--top:90;--s:22px;--rot:-14deg" data-speed=".13" data-phase="4.8">✦</span>
+</div>
+<div class="scroll-progress" id="scrollProgress" aria-hidden="true"></div>
+<div class="scroll-paw" id="scrollPaw" aria-hidden="true"><svg viewBox="0 0 100 100" focusable="false"><use href="#pawShape"/></svg></div>
 <div class="watermark" aria-hidden="true"><img src="assets/asset-e77d9bd9ccca.webp" alt="" width="282" height="200" fetchpriority="low" decoding="async" draggable="false"></div>
 <div class="neco-pop" id="necoPop" aria-hidden="true"><span class="neco-say" id="necoSay">burenyuu~!</span><img id="necoPopImg" data-src="assets/asset-919d3fa1cac9.webp" alt="" width="234" height="194" fetchpriority="low" decoding="async" draggable="false"></div>
 <div class="brick-transition" id="brickTransition" aria-hidden="true">
@@ -2339,6 +2455,126 @@ function startViewer(){
   loadScript("assets/asset-541a8ae53f38.js",function(){return typeof MeshoptDecoder!=="undefined"},step);
 }
 startViewer();
+})();
+</script>
+<script>
+/* Scroll-reactive background: interpolates the fixed .scroll-bg
+   palette between section stops and parallaxes its layers.
+   Transform/opacity/custom-property writes only, eased through a
+   rAF loop that stops once it settles, so scrolling stays cheap
+   and nothing repaints with blur. Reduced motion keeps the
+   static hero palette and hides the progress paw (CSS). */
+(function(){
+"use strict";
+var bg=document.getElementById("scrollBg");
+if(!bg)return;
+if(window.matchMedia("(prefers-reduced-motion: reduce)").matches)return;
+var darkQuery=window.matchMedia("(prefers-color-scheme: dark)");
+var dots1=document.getElementById("bgDots1"),dots2=document.getElementById("bgDots2"),
+    checker=document.getElementById("bgChecker"),word=document.getElementById("bgWord"),
+    orbA=document.getElementById("bgOrbA"),orbB=document.getElementById("bgOrbB"),
+    bar=document.getElementById("scrollProgress"),paw=document.getElementById("scrollPaw"),
+    watermark=document.querySelector(".watermark"),
+    floats=[].slice.call(bg.querySelectorAll(".bg-float"));
+floats.forEach(function(el){
+  el._speed=parseFloat(el.getAttribute("data-speed"))||.08;
+  el._phase=parseFloat(el.getAttribute("data-phase"))||0;
+  el._top=(parseFloat((el.getAttribute("style")||"").match(/--top:([\d.]+)/)[1])||20)/100;
+  el._rot=(el.getAttribute("style")||"").match(/--rot:(-?[\d.]+)deg/);
+  el._rot=el._rot?parseFloat(el._rot[1]):0;
+});
+/* [a, b, accent, glowOpacity, checkerOpacity] per section */
+var LIGHT=[
+  [[255,246,233],[255,227,194],[255,158,184],.55,.05], /* hero: cream-blonde */
+  [[255,240,243],[255,220,232],[255,143,178],.62,.08], /* work: soft pink */
+  [[247,232,245],[230,208,239],[201,79,124],.50,.12],  /* animations: plum dusk */
+  [[238,220,242],[216,188,233],[124,45,94],.46,.16],   /* render: deeper plum */
+  [[255,244,220],[255,224,174],[242,197,114],.66,.06], /* player: blonde cream */
+  [[255,241,230],[255,223,233],[255,158,184],.60,.10], /* achievements: peach-pink */
+  [[233,216,244],[213,190,236],[124,45,94],.52,.18]    /* continue: plum dusk */
+];
+var DARK=[
+  [[34,16,43],[51,26,61],[255,158,184],.50,.05],
+  [[43,18,48],[61,26,58],[255,143,178],.55,.08],
+  [[36,18,51],[58,29,71],[224,106,150],.48,.12],
+  [[28,13,43],[46,21,49],[242,197,114],.44,.16],
+  [[43,24,38],[64,38,46],[242,197,114],.55,.06],
+  [[42,20,51],[61,31,58],[255,158,184],.52,.10],
+  [[29,15,46],[52,28,64],[242,197,114],.50,.18]
+];
+var IDS=["work","animations","render","player","achievements","continue"];
+var stops=[],wordW=0,vw=0,vh=0,maxScroll=1;
+function measure(){
+  vw=window.innerWidth;vh=window.innerHeight;
+  maxScroll=Math.max(1,document.documentElement.scrollHeight-vh);
+  var y=window.scrollY||0,prev=-1;
+  stops=[0];
+  IDS.forEach(function(id){
+    var el=document.getElementById(id);
+    var at=el?el.getBoundingClientRect().top+y-vh*.45:prev+1;
+    at=Math.max(prev+1,Math.min(at,maxScroll));
+    stops.push(at);prev=at;
+  });
+  wordW=word?word.scrollWidth:0;
+}
+function mix(c1,c2,t){return Math.round(c1+(c2-c1)*t)}
+function rgb(c1,c2,t){return mix(c1[0],c2[0],t)+" "+mix(c1[1],c2[1],t)+" "+mix(c1[2],c2[2],t)}
+function apply(s){
+  var pal=darkQuery.matches?DARK:LIGHT;
+  var i=0;
+  while(i<stops.length-2&&s>stops[i+1])i++;
+  var span=Math.max(1,stops[i+1]-stops[i]);
+  var t=Math.max(0,Math.min(1,(s-stops[i])/span));
+  t=t*t*(3-2*t); /* smoothstep between sections */
+  var A=pal[i],B=pal[i+1];
+  bg.style.setProperty("--bg-a-rgb",rgb(A[0],B[0],t));
+  bg.style.setProperty("--bg-b-rgb",rgb(A[1],B[1],t));
+  bg.style.setProperty("--bg-accent-rgb",rgb(A[2],B[2],t));
+  bg.style.setProperty("--bg-glow-opacity",(A[3]+(B[3]-A[3])*t).toFixed(3));
+  bg.style.setProperty("--bg-checker-opacity",(A[4]+(B[4]-A[4])*t).toFixed(3));
+  var p=Math.max(0,Math.min(1,s/maxScroll));
+  if(dots1)dots1.style.transform="translate3d(0,"+(-(s*.10%22)).toFixed(1)+"px,0)";
+  if(dots2)dots2.style.transform="translate3d(0,"+((s*.045%46)-46).toFixed(1)+"px,0)";
+  if(checker)checker.style.transform="rotate(-4deg) translate3d("+(-60+p*120).toFixed(1)+"px,0,0)";
+  if(word)word.style.transform="rotate(-3deg) translate3d("+(vw*.06-p*Math.max(0,wordW-vw*.72)).toFixed(1)+"px,0,0)";
+  if(orbA)orbA.style.transform="translate3d("+(p*vw*.20).toFixed(1)+"px,"+(p*vh*.16).toFixed(1)+"px,0)";
+  if(orbB)orbB.style.transform="translate3d("+(-p*vw*.16).toFixed(1)+"px,"+(-p*vh*.20).toFixed(1)+"px,0)";
+  var range=vh+260;
+  floats.forEach(function(el){
+    var y=((el._top*vh+130-s*el._speed)%range+range)%range-130;
+    var x=Math.sin(s*.0011+el._phase)*14;
+    el.style.transform="translate3d("+x.toFixed(1)+"px,"+y.toFixed(1)+"px,0) rotate("+(el._rot+Math.sin(s*.0009+el._phase)*10).toFixed(1)+"deg)";
+  });
+  if(watermark){
+    var peek=Math.sin(p*Math.PI);
+    watermark.style.transform="translate3d("+((1-p)*34-peek*14).toFixed(1)+"px,"+(-peek*18).toFixed(1)+"px,0) rotate("+(-5+p*8).toFixed(2)+"deg)";
+    watermark.style.opacity=((darkQuery.matches?.09:.12)+peek*.07).toFixed(3);
+  }
+  if(bar)bar.style.transform="scaleX("+p.toFixed(4)+")";
+  if(paw)paw.style.transform="translate3d("+(2+p*Math.max(0,vw-33)).toFixed(1)+"px,0,0) rotate("+(-18+p*36).toFixed(1)+"deg)";
+}
+var current=window.scrollY||0,raf=0;
+function loop(){
+  raf=0;
+  var target=window.scrollY||0;
+  current+=(target-current)*.14;
+  if(Math.abs(target-current)<.4)current=target;
+  apply(current);
+  if(current!==target)raf=requestAnimationFrame(loop);
+}
+function kick(){if(!raf)raf=requestAnimationFrame(loop)}
+window.addEventListener("scroll",kick,{passive:true});
+var resizeTimer=0;
+window.addEventListener("resize",function(){
+  clearTimeout(resizeTimer);
+  resizeTimer=setTimeout(function(){measure();current=window.scrollY||0;apply(current)},120);
+});
+if(darkQuery.addEventListener)darkQuery.addEventListener("change",function(){apply(current)});
+measure();
+apply(current);
+/* Section offsets shift as images/videos settle; re-measure once
+   everything has loaded so stops stay glued to their sections. */
+window.addEventListener("load",function(){measure();apply(current)});
 })();
 </script>
 </body>
