@@ -888,14 +888,14 @@ footer{border-top:3px dashed var(--teal)}
     <div class="render-panel">
       <div class="render-main">
         <div class="render-bar">
-          <span class="mono" id="renderFile">untitled_final_FINAL_v7.blend</span>
+          <span class="mono">Render panel</span>
           <span class="mono">Samples: too many · Denoiser: hopeful</span>
         </div>
         <div class="viewport">
           <img src="assets/asset-462f72e36459.jpg" width="1280" height="720" loading="lazy" decoding="async" alt="Still from the Glass Jar animation: a stylised glass jar of pink liquid with a banded straw under a purple spotlight, waiting to be revealed tile by tile">
           <div class="render-tiles" id="renderTiles" aria-hidden="true"></div>
           <span class="viewport-tag" id="viewportTag">Something is in there. Probably a jar.</span>
-          <span class="render-stamp" id="renderStamp" aria-hidden="true">FINAL_FINAL_v8.png ✓</span>
+          <span class="render-stamp" id="renderStamp" aria-hidden="true">Rendered ✓</span>
         </div>
         <div class="render-status">
           <p id="renderStatus" aria-live="polite">Idle. The default cube is still alive.</p>
@@ -1235,7 +1235,7 @@ track.innerHTML=half+half;
 /* The render button: a fake Cycles render that reveals the jar
    tile by tile, narrated by the portfolio itself. The ETA lies,
    it stalls at 99%, and every finished render immediately spots
-   one thing to fix — so the file version keeps climbing. */
+   one thing to fix — so you render it again. */
 (function(){
   var btn=document.getElementById("renderBtn");
   if(!btn)return;
@@ -1246,9 +1246,8 @@ track.innerHTML=half+half;
       bar=document.getElementById("renderProgress"),
       tag=document.getElementById("viewportTag"),
       stamp=document.getElementById("renderStamp"),
-      file=document.getElementById("renderFile"),
       hint=document.getElementById("renderHint"),
-      tiles=[],order=[],version=7,runs=0,timer=0;
+      tiles=[],order=[],runs=0,timer=0;
   for(var i=0;i<84;i++){var t=document.createElement("i");tilesBox.appendChild(t);tiles.push(t)}
   var STAGES=[
     [0,"Deleting the default cube. He had a family.","ETA 00:04"],
@@ -1286,9 +1285,7 @@ track.innerHTML=half+half;
       if(pct>=99&&pct<100&&Math.random()<.55){paint(99);return}
       if(pct>=100){
         pct=100;clearInterval(timer);paint(100);
-        runs++;version++;
-        file.textContent="untitled_final_FINAL_v"+version+".blend";
-        stamp.textContent="FINAL_FINAL_v"+version+".png ✓";
+        runs++;
         stamp.classList.add("show");
         tag.textContent="It was a jar. It is always a jar.";
         status.textContent=runs===1
@@ -1297,7 +1294,7 @@ track.innerHTML=half+half;
         eta.textContent="ETA 00:00 (worth it)";
         btn.disabled=false;
         btn.innerHTML="▶&nbsp; Render again (you know you will)";
-        hint.textContent="Version "+version+" and counting. This is the pipeline.";
+        hint.textContent="Again? This is the pipeline.";
         return;
       }
       paint(pct);
