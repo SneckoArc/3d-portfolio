@@ -769,6 +769,27 @@ footer::before{
 }
 @media(max-width:400px){.product-grid{gap:12px}.product-grid .anim-body{padding:14px 14px 16px}}
 
+/* more product films: nine short films (mostly vertical, two
+   square) on a clean 3-up shelf under the mattress studies.
+   One shared 3/4 frame keeps the rows level and compact —
+   square clips crop a little at the sides, vertical ones a
+   little top and bottom, products stay centred either way.
+   Same data-src lazy loading / autoplay-loop behaviour. */
+.product-subhead{margin:52px 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1;transform:rotate(-.6deg);transform-origin:left bottom;display:inline-block}
+.product-subhead::after{content:"✦";color:var(--teal);font-size:.55em;margin-left:.22em;display:inline-block;transform:rotate(14deg) translateY(-.5em)}
+.product-subnote{color:var(--muted);max-width:38rem;margin:0 0 24px;font-weight:600}
+.product-film-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.product-film-grid .anim-card{rotate:0deg;transform:none}
+.product-film-grid .anim-card .video-frame video{aspect-ratio:3/4}
+@media(max-width:640px){
+  .product-film-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+  .product-film-grid .anim-body{padding:14px 14px 16px}
+  .product-film-grid .anim-body p{font-size:.86rem}
+  /* the cloud gets the wide finale slot on phones */
+  .product-film-grid .anim-card:last-child{grid-column:1/-1}
+  .product-film-grid .anim-card:last-child .video-frame video{aspect-ratio:16/10}
+}
+
 /* ---- scroll-reactive background (cleaned up) ----
    A fixed stage behind everything whose colours are interpolated
    between section palettes by the script at the end of the page
@@ -1226,7 +1247,7 @@ body{background:var(--bg2)}
     <div class="sec-head">
       <div>
         <h2>Product models</h2>
-        <p>Product visualisation and material studies — foam, fabric and form, animated so you can feel the squish through the screen. Exhibit A: one very photogenic mattress.</p>
+        <p>Product visualisation and material studies — foam, fabric, glass and gel, animated so you can feel the squish through the screen. Exhibit A: one very photogenic mattress. Exhibits B onwards: skincare, supplements and a cloud.</p>
       </div>
     </div>
 
@@ -1292,7 +1313,102 @@ body{background:var(--bg2)}
         </div>
       </article>
     </div>
-    <p class="anim-more">All five also hide in the render queue below — press render and see if you can collect the full set.</p>
+    <h3 class="product-subhead">More product films</h3>
+    <p class="product-subnote">Short vertical films for feeds and hero shots — serums, creams and supplement packs given the full studio-lighting treatment, plus one character who is simply weather.</p>
+
+    <div class="product-film-grid">
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-cc48a5b801c8.mp4" poster="assets/asset-eab7b407182a.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a white Cosiq niacinamide face serum bottle among glossy turquoise gel bubbles on a mint backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 5 SEC LOOP</p>
+          <h3>Cosiq Face Serum</h3>
+          <p>A niacinamide serum bottle drifting through turquoise gel bubbles — fresh, clinical, a little bit fizzy.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-9ffc6dfe98f1.mp4" poster="assets/asset-ea972bdec0a0.jpg" width="720" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a glass dispenser with gold trim revealed against a clean white backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 14 SEC LOOP</p>
+          <h3>Glass &amp; Gold Dispenser</h3>
+          <p>Glass, gold trim and a slow, confident reveal — a dispenser treated like jewellery.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-537862e7e4a4.mp4" poster="assets/asset-95d483afdccf.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a minimal white ceramide cream jar in soft studio light against a pale grey backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 13 SEC LOOP</p>
+          <h3>Ceramide Cream</h3>
+          <p>A minimal cream jar in soft studio light — clean geometry, calmer-skin energy.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-92037d5f8b46.mp4" poster="assets/asset-67081382062a.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a faceted brown PDRN serum pack with bold white lettering against a vivid orange backdrop"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 40 SEC</p>
+          <h3>PDRN Serum</h3>
+          <p>Bold orange staging and a faceted pack shot — skincare with main-character lighting.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-a7171c6074ef.mp4" poster="assets/asset-54afee11baa1.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film opening on a neon-blue stage with glowing frames and the word Introducing above a dark podium"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 52 SEC</p>
+          <h3>Folilock</h3>
+          <p>A neon-blue stage reveal, paced like a product launch trailer.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-eb36ad890ccf.mp4" poster="assets/asset-550004fab3cc.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film of Olpronex Energy supplement packs in mint, white and teal lined up on a pale studio set"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 31 SEC</p>
+          <h3>Olpronex</h3>
+          <p>Energy+ packs lined up in mint and teal — refresh, focus, glow, repeat.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-27447a56defc.mp4" poster="assets/asset-b9c59527db61.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a small shilajeet jar surrounded by dramatic black crystal shards"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 44 SEC</p>
+          <h3>Shilajeet</h3>
+          <p>Black crystal shards part around the jar — dark, mineral, dramatic.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-3a079c01cb05.mp4" poster="assets/asset-2c25ab532284.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Product film of a white and teal UV Rest sunscreen spray bottle against soft teal orbs"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">PRODUCT FILM · 30 SEC</p>
+          <h3>Maxnova Healthcare</h3>
+          <p>A sunscreen spray against soft teal orbs — clean healthcare, zero clinic beige.</p>
+        </div>
+      </article>
+      <article class="anim-card">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-e0724016627a.mp4" poster="assets/asset-23b9dbb71c00.jpg" width="406" height="720" controls loop muted playsinline preload="none" aria-label="Animation of a cute sleepy cloud character with small oval eyes floating over a lavender field under a blue sky"></video>
+        </div>
+        <div class="anim-body">
+          <p class="kind">CHARACTER FILM · 52 SEC</p>
+          <h3>Cloud Character</h3>
+          <p>A sleepy cloud drifting over a lavender field. Not a product — just vibes, and character work.</p>
+        </div>
+      </article>
+    </div>
+    <p class="anim-more">The mattress set, the serum, the shilajeet and the cloud also hide in the render queue below — press render and see if you can collect them.</p>
   </section>
 
   <section id="render" class="wrap">
@@ -1730,7 +1846,22 @@ track.innerHTML=half+half;
      alt:"Still from the Mattress, The Bedroom Film animation: a purple mattress on a wooden bed frame in a styled bedroom with nightstands, pendant lights and a plant, revealed tile by tile",
      lines:["Giving a mattress a full bedroom and a camera crew.",
             "Nightstands styled. Plant placed. Nobody sleeps here.",
-            "Purple mattress, hero shot. Eight hours of research."]}
+            "Purple mattress, hero shot. Eight hours of research."]},
+    {title:"Cosiq Face Serum",src:"assets/asset-eab7b407182a.jpg",video:"assets/asset-cc48a5b801c8.mp4",
+     alt:"Still from the Cosiq Face Serum product film: a white niacinamide serum bottle among glossy turquoise gel bubbles, revealed tile by tile",
+     lines:["Floating a serum bottle through gel bubbles. Hydration: implied.",
+            "Turquoise on mint. Freshness, but make it physics.",
+            "Niacinamide, but make it cinema."]},
+    {title:"Shilajeet",src:"assets/asset-b9c59527db61.jpg",video:"assets/asset-27447a56defc.mp4",fit:"contain",
+     alt:"Still from the Shilajeet product film: a small jar surrounded by dramatic black crystal shards, revealed tile by tile",
+     lines:["Shattering black crystal around a very small jar.",
+            "Mineral drama. The jar is unbothered.",
+            "Dark shards, darker backdrop, one hero product."]},
+    {title:"Cloud Character",src:"assets/asset-23b9dbb71c00.jpg",video:"assets/asset-e0724016627a.mp4",fit:"contain",
+     alt:"Still from the Cloud Character animation: a cute sleepy cloud floating over a lavender field under a blue sky, revealed tile by tile",
+     lines:["Modelling a cloud. Giving it feelings. Standard Tuesday.",
+            "Lavender field below, zero responsibilities above.",
+            "He is sleepy. He is weather. He is the product now."]}
   ];
   function shuffled(list){
     var a=list.slice();
