@@ -306,6 +306,9 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;mar
 .anim-feature{display:grid;grid-template-columns:.72fr 1.28fr;gap:36px;align-items:center;margin-bottom:44px}
 .anim-feature .video-frame{max-width:430px;width:100%;margin-inline:auto}
 .anim-feature .video-frame video{aspect-ratio:720/1040}
+.anim-feature-wide{grid-template-columns:.88fr 1.32fr}
+.anim-feature-wide .video-frame{max-width:none}
+.anim-feature-wide .video-frame video{aspect-ratio:16/9}
 .anim-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:18px}
 .anim-card{background:var(--panel);border:1px solid var(--line);border-radius:var(--radius);overflow:hidden;display:flex;flex-direction:column}
 .anim-card .video-frame{border-radius:0;box-shadow:none}
@@ -315,7 +318,7 @@ h2{font-size:clamp(1.9rem,4.4vw,3rem);letter-spacing:-.03em;line-height:1.05;mar
 .anim-body .kind{font-size:.78rem;font-weight:700;color:var(--accent);margin:0}
 .anim-body p{color:var(--muted);margin:0;font-size:.9rem;flex:1}
 .anim-more{font-size:.9rem;color:var(--muted);margin:26px 0 0}
-@media(max-width:960px){.anim-feature{grid-template-columns:1fr}.anim-grid{grid-template-columns:1fr 1fr}}
+@media(max-width:960px){.anim-feature{grid-template-columns:1fr}.anim-feature-wide .shot{order:-1}.anim-grid{grid-template-columns:1fr 1fr}}
 @media(max-width:560px){.anim-grid{grid-template-columns:1fr}}
 
 /* focus cards */
@@ -447,6 +450,8 @@ section{position:relative}
 .tags li:nth-child(even){transform:rotate(1.2deg)}
 .anim-feature .video-frame{transform:rotate(-1.4deg);border:6px solid var(--panel);outline:2px dashed var(--teal);outline-offset:5px}
 .anim-feature .piece-meta{background:var(--panel);border:1px solid var(--line);border-radius:24px;padding:30px;transform:rotate(.6deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--teal) 30%,transparent)}
+.anim-feature-wide .video-frame{transform:rotate(.9deg)}
+.anim-feature-wide .piece-meta{transform:rotate(-.6deg)}
 .anim-card{transition:transform .25s ease}
 .anim-card:nth-child(1){rotate:-1.2deg}.anim-card:nth-child(2){rotate:.9deg}
 .anim-card:nth-child(3){rotate:-.7deg}.anim-card:nth-child(4){rotate:1.2deg}
@@ -768,6 +773,26 @@ footer{border-top:3px dashed var(--teal)}
       </div>
     </div>
 
+    <article class="anim-feature anim-feature-wide">
+      <div class="piece-meta">
+        <h3>Glass Jar</h3>
+        <p class="kind">STYLISED SHADER · BOOLEAN REVEAL · ANIMATION</p>
+        <p>A stylised glass jar under a purple spotlight: the empty jar pops into frame with a thick white outline and crackle lines across blue-tinted glass, then the pink liquid and banded straw reveal inside, constellation orbs glowing through the drink. The look is carried by flat colour and shader work rather than realistic refraction — graphic, clean, and readable in a single frame.</p>
+        <ul class="tags"><li>Boolean reveal</li><li>Stylised shaders</li><li>Glass &amp; liquid</li><li>Outline work</li><li>Spotlight staging</li></ul>
+        <ul class="spec">
+          <li><span>Format</span><span>Animated render, landscape</span></li>
+          <li><span>Length</span><span>8 seconds, looping</span></li>
+          <li><span>Focus</span><span>Reveal timing &amp; stylised shading</span></li>
+        </ul>
+      </div>
+      <figure class="shot">
+        <div class="video-frame">
+          <video class="autoplay-loop" data-src="assets/asset-e6642b1b9963.mp4" poster="assets/asset-462f72e36459.jpg" width="1280" height="720" controls loop muted playsinline preload="none" aria-label="Animated 3D render of a stylised glass jar with a thick white outline and crackle lines, revealing pink liquid with glowing constellation orbs and a blue-and-white banded straw under a purple spotlight"></video>
+        </div>
+        <figcaption><span class="mono">BOOLEAN REVEAL</span><span>8 seconds, looping</span></figcaption>
+      </figure>
+    </article>
+
     <article class="anim-feature">
       <figure class="shot">
         <div class="video-frame">
@@ -778,7 +803,7 @@ footer{border-top:3px dashed var(--teal)}
       <div class="piece-meta">
         <h3>Fearless — Character Animation</h3>
         <p class="kind">CHARACTER ANIMATION · POSING · LOOP</p>
-        <p>My most recent animation: a stylised streetwear character — purple hair, an “I’m Fearless” cap, cropped jacket and chain belt — working through a short pose-to-pose dance loop against a plain backdrop, so the performance carries the piece. The camera pulls back from a close-up to full body as the poses open up, ending on a kicked-out stance before the loop resets.</p>
+        <p>A stylised streetwear character — purple hair, an “I’m Fearless” cap, cropped jacket and chain belt — working through a short pose-to-pose dance loop against a plain backdrop, so the performance carries the piece. The camera pulls back from a close-up to full body as the poses open up, ending on a kicked-out stance before the loop resets.</p>
         <ul class="tags"><li>Character animation</li><li>Posing</li><li>Seamless loop</li><li>Stylised character</li><li>Camera pull-back</li></ul>
         <ul class="spec">
           <li><span>Format</span><span>Character animation, portrait</span></li>
