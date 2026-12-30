@@ -1076,6 +1076,47 @@ body{background:var(--bg2)}
   .scroll-progress,.scroll-paw{display:none}
   .bg-dots{will-change:auto}
 }
+
+/* ---- Moonlit Village clay / final comparison slider ----
+   The final render is the base layer; the clay render (same
+   camera path, same 71.4s) sits on top clipped to the left of
+   --split. An invisible range input covers the stage, so dragging
+   anywhere, tapping a spot, and arrow keys all move the same
+   handle; the paw knob is the visible thumb. */
+.clay-compare{--split:50%;position:relative;aspect-ratio:16/9;background:var(--dark);overflow:hidden;line-height:normal;touch-action:pan-y}
+.clay-compare video{position:absolute;inset:0;width:100%;height:100%;aspect-ratio:auto;object-fit:cover;display:block}
+.cmp-claywrap{position:absolute;inset:0;clip-path:inset(0 calc(100% - var(--split)) 0 0)}
+.cmp-tag{position:absolute;top:12px;z-index:4;padding:5px 13px 6px;background:#fffdf8;color:#7c2d5e;border:3px solid #7c2d5e;border-radius:999px;font-weight:900;font-size:.82rem;letter-spacing:.04em;box-shadow:3px 3px 0 rgba(20,8,24,.45);pointer-events:none}
+.cmp-tag-clay{left:12px;transform:rotate(-3deg)}
+.cmp-tag-final{right:12px;transform:rotate(2.5deg);background:#f2c572;color:#3a2410;border-color:#3a2410}
+.cmp-range{position:absolute;inset:0;z-index:5;width:100%;height:100%;margin:0;padding:0;appearance:none;-webkit-appearance:none;background:transparent;cursor:ew-resize;outline:none}
+.cmp-range::-webkit-slider-runnable-track{background:transparent}
+.cmp-range::-webkit-slider-thumb{-webkit-appearance:none;width:52px;height:100%;background:transparent;border:0}
+.cmp-range::-moz-range-track{background:transparent}
+.cmp-range::-moz-range-thumb{width:52px;height:100%;border:0;background:transparent}
+.cmp-handle{position:absolute;top:0;bottom:0;left:var(--split);z-index:4;width:4px;transform:translateX(-50%);background:repeating-linear-gradient(180deg,#fffdf8 0 14px,#ff9eb8 14px 28px);box-shadow:0 0 0 1px rgba(58,29,51,.55),0 0 18px rgba(0,0,0,.35);pointer-events:none}
+.cmp-knob{position:absolute;top:50%;left:50%;transform:translate(-50%,-50%) rotate(-6deg);width:52px;height:52px;border-radius:50%;background:#fffdf8;border:3px solid #7c2d5e;box-shadow:3px 4px 0 rgba(20,8,24,.45);display:grid;place-items:center}
+.cmp-knob svg{width:30px;height:30px;fill:var(--eye)}
+.cmp-knob::before,.cmp-knob::after{position:absolute;top:50%;transform:translateY(-54%);font-weight:900;font-size:1rem;color:#7c2d5e}
+.cmp-knob::before{content:"‹";left:3px}
+.cmp-knob::after{content:"›";right:3px}
+.cmp-range:focus-visible~.cmp-handle .cmp-knob{outline:3px solid var(--blonde);outline-offset:3px}
+.cmp-controls{position:absolute;left:10px;right:10px;bottom:10px;z-index:6;display:flex;align-items:center;gap:8px;padding:6px 10px;background:rgba(24,10,30,.74);backdrop-filter:blur(8px);border:1px solid rgba(255,246,233,.28);border-radius:999px;color:#fff6e9}
+.cmp-controls button{flex:none;width:38px;height:38px;min-height:38px;padding:0;border-radius:50%;border:2px solid rgba(255,246,233,.65);background:rgba(255,253,248,.12);color:#fff6e9;font-size:.95rem;font-weight:900;line-height:1;cursor:pointer;display:grid;place-items:center}
+.cmp-controls button:hover{background:#c94f7c;border-color:#fffdf8}
+.cmp-controls button[aria-pressed=true]{background:#f2c572;color:#3a2410;border-color:#fffdf8}
+.cmp-seek{flex:1;min-width:0;height:38px;margin:0;accent-color:#ff9eb8;cursor:pointer}
+.cmp-time{flex:none;font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:.74rem;color:#e8c9dc;white-space:nowrap}
+.cmp-hint{margin:10px 4px 0;font-size:.86rem;color:var(--muted);font-weight:600}
+.cmp-hint b{color:var(--accent)}
+@media(max-width:560px){
+  .cmp-knob{width:46px;height:46px}
+  .cmp-knob svg{width:26px;height:26px}
+  .cmp-tag{font-size:.74rem;padding:4px 10px 5px;top:9px}
+  .cmp-tag-clay{left:9px}.cmp-tag-final{right:9px}
+  .cmp-time{display:none}
+  .cmp-controls{left:8px;right:8px;bottom:8px;gap:6px;padding:5px 8px}
+}
 </style>
 </head>
 <body>
@@ -1246,17 +1287,36 @@ body{background:var(--bg2)}
       </article>
 
       <article class="piece piece-wide">
-        <div class="video-frame">
-          <video data-src="assets/asset-37663afe896b.mp4" poster="assets/asset-e2388ec09f41.jpg" width="1280" height="720" controls playsinline preload="none" aria-label="Animated 3D flythrough of a foggy, moonlit stylised village with a clock tower and glowing windows"></video>
+        <div>
+          <div class="video-frame">
+            <div class="clay-compare" data-compare>
+              <video class="cmp-video cmp-final" data-src="assets/asset-37663afe896b.mp4" poster="assets/asset-e2388ec09f41.jpg" width="1280" height="720" loop muted playsinline preload="none" aria-label="Animated 3D flythrough of a foggy, moonlit stylised village with a clock tower and glowing windows, shown side by side with its clay render"></video>
+              <div class="cmp-claywrap" aria-hidden="true">
+                <video class="cmp-video cmp-clay" data-src="assets/asset-f347c21cd2e8.mp4" poster="assets/asset-db77f8395596.jpg" width="960" height="540" loop muted playsinline preload="none" tabindex="-1"></video>
+              </div>
+              <span class="cmp-tag cmp-tag-clay" aria-hidden="true">CLAY</span>
+              <span class="cmp-tag cmp-tag-final" aria-hidden="true">FINAL</span>
+              <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Moonlit Village comparison slider: drag to reveal the clay render on the left or the final render on the right">
+              <div class="cmp-handle" aria-hidden="true"><span class="cmp-knob"><svg viewBox="0 0 100 100" focusable="false"><use href="#pawShape"/></svg></span></div>
+              <div class="cmp-controls">
+                <button type="button" class="cmp-play" aria-label="Play Moonlit Village clay and final comparison">▶</button>
+                <input class="cmp-seek" type="range" min="0" max="71.4" step="0.1" value="0" aria-label="Seek Moonlit Village flythrough">
+                <span class="cmp-time" aria-hidden="true">0:00 / 1:11</span>
+                <button type="button" class="cmp-sound" aria-pressed="false" aria-label="Turn sound on">♪</button>
+              </div>
+            </div>
+          </div>
+          <p class="cmp-hint">Drag the paw — <b>clay render</b> on the left, <b>final render</b> on the right, same camera move.</p>
         </div>
         <div class="piece-meta">
           <h3>Moonlit Village</h3>
           <p class="kind">ENVIRONMENT · ATMOSPHERE · CAMERA ANIMATION</p>
-          <p>A flythrough of a stylised village at night — ground fog rolling between fences and bare trees, warm windows glowing against the blue dark, and a clock tower under a full moon. The mood is carried by atmosphere and light rather than detail.</p>
-          <ul class="tags"><li>Stylised environment</li><li>Fog &amp; atmosphere</li><li>Night lighting</li><li>Camera flythrough</li></ul>
+          <p>A flythrough of a stylised village at night — ground fog rolling between fences and bare trees, warm windows glowing against the blue dark, and a clock tower under a full moon. The mood is carried by atmosphere and light rather than detail. Drag the slider to peel the finished frame back to the raw clay render underneath: same rooftops, same fog, none of the glow.</p>
+          <ul class="tags"><li>Stylised environment</li><li>Fog &amp; atmosphere</li><li>Night lighting</li><li>Camera flythrough</li><li>Clay vs final</li></ul>
           <ul class="spec">
             <li><span>Format</span><span>Environment flythrough, landscape</span></li>
-            <li><span>Length</span><span>1 min 11 sec, with sound</span></li>
+            <li><span>Length</span><span>1 min 11 sec, looping, sound on tap</span></li>
+            <li><span>Compare</span><span>Clay / final slider, synced</span></li>
           </ul>
         </div>
       </article>
@@ -1453,12 +1513,27 @@ body{background:var(--bg2)}
       </article>
       <article class="anim-card">
         <div class="video-frame">
-          <video data-src="assets/asset-37663afe896b.mp4" poster="assets/asset-e2388ec09f41.jpg" width="1280" height="720" controls playsinline preload="none" aria-label="Animated 3D flythrough of a foggy, moonlit stylised village with a clock tower"></video>
+          <div class="clay-compare" data-compare>
+            <video class="cmp-video cmp-final" data-src="assets/asset-37663afe896b.mp4" poster="assets/asset-e2388ec09f41.jpg" width="1280" height="720" loop muted playsinline preload="none" aria-label="Animated 3D flythrough of a foggy, moonlit stylised village with a clock tower, shown side by side with its clay render"></video>
+            <div class="cmp-claywrap" aria-hidden="true">
+              <video class="cmp-video cmp-clay" data-src="assets/asset-f347c21cd2e8.mp4" poster="assets/asset-db77f8395596.jpg" width="960" height="540" loop muted playsinline preload="none" tabindex="-1"></video>
+            </div>
+            <span class="cmp-tag cmp-tag-clay" aria-hidden="true">CLAY</span>
+            <span class="cmp-tag cmp-tag-final" aria-hidden="true">FINAL</span>
+            <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Moonlit Village comparison slider: drag to reveal the clay render on the left or the final render on the right">
+            <div class="cmp-handle" aria-hidden="true"><span class="cmp-knob"><svg viewBox="0 0 100 100" focusable="false"><use href="#pawShape"/></svg></span></div>
+            <div class="cmp-controls">
+              <button type="button" class="cmp-play" aria-label="Play Moonlit Village clay and final comparison">▶</button>
+              <input class="cmp-seek" type="range" min="0" max="71.4" step="0.1" value="0" aria-label="Seek Moonlit Village flythrough">
+              <span class="cmp-time" aria-hidden="true">0:00 / 1:11</span>
+              <button type="button" class="cmp-sound" aria-pressed="false" aria-label="Turn sound on">♪</button>
+            </div>
+          </div>
         </div>
         <div class="anim-body">
-          <p class="kind">ENVIRONMENT FLYTHROUGH · 1 MIN 11 SEC</p>
+          <p class="kind">ENVIRONMENT FLYTHROUGH · CLAY VS FINAL · 1 MIN 11 SEC</p>
           <h3>Moonlit Village</h3>
-          <p>Fog, glowing windows and a clock tower under a full moon, carried by atmosphere and light.</p>
+          <p>Fog, glowing windows and a clock tower under a full moon. Drag the paw to swap between the clay render and the final frame.</p>
         </div>
       </article>
       <article class="anim-card">
@@ -2508,7 +2583,7 @@ document.addEventListener("keydown",function(e){
    image-retry note in <head>) instead of sitting dead behind its
    poster. */
 var saveData=!!(navigator.connection&&navigator.connection.saveData);
-document.querySelectorAll("video:not(#renderVideo)").forEach(function(vid){
+document.querySelectorAll("video:not(#renderVideo):not(.cmp-video)").forEach(function(vid){
   var userControlled=false;
   function ensureSrc(){
     var src=vid.getAttribute("data-src");
@@ -2556,6 +2631,111 @@ document.querySelectorAll("video:not(#renderVideo)").forEach(function(vid){
       else vid.pause();
     });
   },{threshold:0.35}).observe(vid);
+});
+
+/* Moonlit Village clay/final comparison sliders. Both files are
+   the same 71.4s camera path, so the final render is the clock:
+   the clay layer is seeked to match on play/seek and nudged back
+   whenever drift passes ~0.35s. Like the other videos they ship
+   with no src and only fetch near the viewport; they autoplay
+   muted in view, pause off-screen, and the visitor can pause,
+   seek, or turn the final render's sound on. */
+document.querySelectorAll("[data-compare]").forEach(function(box){
+  var fin=box.querySelector(".cmp-final"),clay=box.querySelector(".cmp-clay");
+  var range=box.querySelector(".cmp-range"),playBtn=box.querySelector(".cmp-play");
+  var soundBtn=box.querySelector(".cmp-sound"),seek=box.querySelector(".cmp-seek");
+  var timeEl=box.querySelector(".cmp-time");
+  var manualPause=false,scrubbing=false,inView=false;
+  function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
+  function ensureSrc(){
+    [fin,clay].forEach(function(v){
+      var src=v.getAttribute("data-src");
+      if(src&&!v.getAttribute("src")){v.src=src;v.load()}
+    });
+  }
+  function syncClay(force){
+    if(clay.readyState<1||fin.readyState<1)return;
+    if(force||Math.abs(clay.currentTime-fin.currentTime)>0.35){
+      try{clay.currentTime=fin.currentTime}catch(e){}
+    }
+  }
+  function playBoth(){
+    ensureSrc();syncClay(true);
+    [fin,clay].forEach(function(v){
+      var p=v.play();if(p&&p.catch)p.catch(function(){});
+    });
+  }
+  function pauseBoth(){fin.pause();clay.pause()}
+  range.addEventListener("input",function(){
+    box.style.setProperty("--split",range.value+"%");
+  });
+  playBtn.addEventListener("click",function(){
+    if(fin.paused){manualPause=false;playBoth()}
+    else{manualPause=true;pauseBoth()}
+  });
+  soundBtn.addEventListener("click",function(){
+    fin.muted=!fin.muted;
+    soundBtn.setAttribute("aria-pressed",String(!fin.muted));
+    soundBtn.setAttribute("aria-label",fin.muted?"Turn sound on":"Turn sound off");
+    if(!fin.muted&&fin.paused){manualPause=false;playBoth()}
+  });
+  seek.addEventListener("pointerdown",function(){scrubbing=true});
+  seek.addEventListener("pointerup",function(){scrubbing=false});
+  seek.addEventListener("input",function(){
+    ensureSrc();
+    var t=Number(seek.value)||0;
+    try{fin.currentTime=t}catch(e){}
+    try{clay.currentTime=t}catch(e){}
+    timeEl.textContent=fmt(t)+" / "+fmt(fin.duration||71.4);
+  });
+  fin.addEventListener("loadedmetadata",function(){
+    if(isFinite(fin.duration)&&fin.duration>0)seek.max=fin.duration;
+    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||71.4);
+  });
+  fin.addEventListener("play",function(){
+    playBtn.textContent="❚❚";
+    playBtn.setAttribute("aria-label","Pause Moonlit Village clay and final comparison");
+    syncClay(true);
+    var p=clay.play();if(p&&p.catch)p.catch(function(){});
+  });
+  fin.addEventListener("pause",function(){
+    playBtn.textContent="▶";
+    playBtn.setAttribute("aria-label","Play Moonlit Village clay and final comparison");
+    if(!clay.paused)clay.pause();
+  });
+  fin.addEventListener("timeupdate",function(){
+    syncClay(false);
+    if(!scrubbing)seek.value=fin.currentTime;
+    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||71.4);
+  });
+  clay.addEventListener("playing",function(){syncClay(false)});
+  [fin,clay].forEach(function(v){
+    v.addEventListener("error",function(){
+      if(!v.getAttribute("src")||v.getAttribute("data-vretry"))return;
+      v.setAttribute("data-vretry","1");
+      var base=v.getAttribute("data-src")||"";
+      if(!base)return;
+      setTimeout(function(){
+        v.src=base;v.load();
+        if(inView&&!manualPause&&!reduced&&!saveData)playBoth();
+      },900);
+    },true);
+  });
+  if(!("IntersectionObserver" in window)){ensureSrc();return}
+  new IntersectionObserver(function(entries,obs){
+    entries.forEach(function(en){
+      if(en.isIntersecting){ensureSrc();obs.disconnect()}
+    });
+  },{rootMargin:"800px 0px"}).observe(box);
+  new IntersectionObserver(function(entries){
+    entries.forEach(function(en){
+      inView=en.isIntersecting;
+      if(en.isIntersecting){
+        ensureSrc();
+        if(!manualPause&&!reduced&&!saveData)playBoth();
+      }else if(!fin.paused||!clay.paused)pauseBoth();
+    });
+  },{threshold:0.3}).observe(box);
 });
 
 /* ---------- 3D viewer ----------
