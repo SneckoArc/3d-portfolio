@@ -878,6 +878,150 @@ footer::before{
   .product-grid .anim-body,.product-film-grid .anim-body{padding:16px 16px 18px}
 }
 
+/* ---- product browsing: filter shelf + theatre ----
+   The scrapbook spread above stays as the "All" view. A sticker
+   toolbar filters the fourteen films by shelf (mattress, beauty,
+   healthcare, one wildcard cloud) with a staggered pop-in; each
+   card grows a "Watch big" pill that opens a theatre player with
+   prev/next + keyboard browsing. Hovering a card tilts it toward
+   the cursor and sheds the odd sparkle (fine pointers only). */
+.prod-toolbar{
+  display:flex;flex-wrap:wrap;align-items:center;gap:12px 16px;
+  background:var(--panel);border:2.5px solid var(--ink);border-radius:22px;
+  padding:16px 18px;margin:0 0 44px;transform:rotate(-.4deg);
+  box-shadow:7px 7px 0 color-mix(in srgb,var(--pink) 55%,transparent);
+}
+.prod-toolbar .shelf-label{font-family:"M PLUS Rounded 1c","Nunito",sans-serif;font-weight:800;font-size:1.05rem;display:flex;align-items:center;gap:8px}
+.prod-toolbar .shelf-label svg{width:20px;height:20px;fill:var(--eye);transform:rotate(-12deg)}
+.prod-pills{display:flex;flex-wrap:wrap;gap:8px}
+.prod-pill{
+  position:relative;border:2px solid var(--ink);background:var(--sticker);color:#3a1d33;
+  border-radius:999px;padding:8px 15px;font-weight:800;font-size:.9rem;cursor:pointer;min-height:40px;
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--blonde) 75%,transparent);
+  transition:transform .15s ease,background .15s ease,color .15s ease;
+}
+.prod-pill:nth-child(odd){transform:rotate(-1deg)}
+.prod-pill:nth-child(even){transform:rotate(.8deg)}
+.prod-pill:hover{transform:rotate(0deg) translateY(-2px)}
+.prod-pill .n{opacity:.65;font-size:.82em;margin-left:5px}
+.prod-pill[aria-pressed=true]{background:var(--plum);color:#ffe9c9;transform:rotate(0deg)}
+.prod-pill[aria-pressed=true]::before,.prod-pill[aria-pressed=true]::after{
+  content:"";position:absolute;top:-11px;width:15px;height:12px;
+  clip-path:polygon(50% 0,100% 100%,0 100%);
+  background:linear-gradient(var(--pink),var(--pink)) center 74%/46% 50% no-repeat,var(--blonde);
+}
+.prod-pill[aria-pressed=true]::before{left:13px;transform:rotate(-14deg)}
+.prod-pill[aria-pressed=true]::after{right:13px;transform:rotate(14deg)}
+.prod-surprise{
+  margin-left:auto;border:2.5px solid var(--ink);background:var(--eye);color:#fff8f1;
+  border-radius:999px;padding:10px 20px;font-weight:900;font-size:.95rem;cursor:pointer;min-height:44px;
+  transform:rotate(-1.2deg);box-shadow:4px 4px 0 color-mix(in srgb,var(--pink) 70%,transparent);
+  transition:transform .15s ease,filter .15s ease;
+}
+.prod-surprise:hover{transform:rotate(0deg) scale(1.04);filter:brightness(1.07)}
+.prod-count{flex-basis:100%;margin:0;color:var(--muted);font-weight:700;font-size:.9rem}
+.prod-count b{color:var(--ink)}
+.prod-hide{display:none!important}
+@keyframes prod-pop{
+  0%{opacity:0;transform:translateY(18px) scale(.93)}
+  60%{opacity:1;transform:translateY(-4px) scale(1.015)}
+  100%{opacity:1;transform:translateY(0) scale(1)}
+}
+.prod-pop{animation:prod-pop .45s cubic-bezier(.22,1.3,.36,1) both;animation-delay:calc(var(--i,0)*55ms)}
+/* filtered view: a tidier shelf so mixed spans never leave holes */
+#products.is-filtered .product-grid,#products.is-filtered .product-film-grid{grid-template-columns:repeat(3,minmax(0,1fr));row-gap:36px}
+#products.is-filtered .anim-card{grid-column:auto!important;margin-top:0!important;width:auto}
+#products.is-filtered .anim-card .video-frame video{aspect-ratio:4/5!important}
+#products.is-filtered .product-subhead{margin-top:6px}
+@media(max-width:1024px){#products.is-filtered .product-grid,#products.is-filtered .product-film-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:640px){
+  .prod-toolbar{padding:14px;transform:rotate(-.3deg)}
+  .prod-surprise{margin-left:0}
+  #products.is-filtered .product-grid,#products.is-filtered .product-film-grid{grid-template-columns:1fr}
+  #products.is-filtered .anim-card{width:94%}
+  #products.is-filtered .anim-card:nth-child(odd){margin-right:auto}
+  #products.is-filtered .anim-card:nth-child(even){margin-left:auto}
+}
+/* card hover: tilt toward cursor, video leans in, watch pill pops */
+.product-grid .anim-card,.product-film-grid .anim-card{transition:rotate .25s ease,box-shadow .25s ease,transform .18s ease;will-change:transform}
+.product-grid .anim-card.prod-tilt,.product-film-grid .anim-card.prod-tilt{
+  transform:perspective(900px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg)) translateY(-5px);
+  box-shadow:11px 14px 0 color-mix(in srgb,var(--pink) 60%,transparent);
+}
+.anim-card .video-frame video{transition:transform .35s ease}
+.anim-card:hover .video-frame video{transform:scale(1.035)}
+.watch-btn{
+  align-self:flex-start;margin-top:10px;border:2px solid var(--ink);cursor:pointer;
+  background:color-mix(in srgb,var(--blonde) 55%,var(--panel));color:var(--ink);
+  border-radius:999px;padding:7px 15px;font-weight:900;font-size:.86rem;min-height:38px;
+  transform:rotate(-1deg);box-shadow:3px 3px 0 color-mix(in srgb,var(--pink) 65%,transparent);
+  transition:transform .15s ease,background .15s ease;
+}
+.watch-btn:hover{transform:rotate(0deg) scale(1.05);background:var(--pink)}
+.product-feature .watch-btn{margin-top:18px}
+.prod-sparkle{position:fixed;z-index:65;pointer-events:none;font-size:15px;line-height:1;animation:prod-sparkle .75s ease-out forwards}
+@keyframes prod-sparkle{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.4) rotate(0deg)}
+  30%{opacity:1;transform:translate(-50%,-90%) scale(1.15) rotate(40deg)}
+  100%{opacity:0;transform:translate(-50%,-190%) scale(.7) rotate(95deg)}
+}
+/* theatre player */
+.prod-theatre{
+  position:fixed;inset:0;z-index:110;display:none;place-items:center;
+  padding:20px;padding-bottom:max(20px,env(safe-area-inset-bottom,0px),var(--bottom-padding,0px));
+  background:
+    radial-gradient(rgba(255,158,184,.16) 1.5px,transparent 1.6px),
+    rgba(36,14,42,.92);
+  background-size:22px 22px,100% 100%;
+}
+.prod-theatre.open{display:grid}
+.theatre-card{
+  width:min(1060px,100%);max-height:calc(100dvh - 40px);overflow:auto;
+  background:var(--panel);color:var(--ink);border:3px solid var(--sticker);
+  outline:2.5px solid var(--ink);border-radius:26px;transform:rotate(-.5deg);
+  box-shadow:12px 14px 0 color-mix(in srgb,var(--pink) 55%,transparent);
+  padding:20px;display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:22px;align-items:start;
+}
+.theatre-stage{position:relative;background:var(--dark);border-radius:18px;overflow:hidden;line-height:0}
+.theatre-stage video{width:100%;height:min(68dvh,640px);object-fit:contain;display:block;background:var(--dark)}
+.theatre-stage .theatre-count{
+  position:absolute;top:12px;left:12px;line-height:1.3;background:#fffdf8;color:#7c2d5e;
+  border:2.5px solid #7c2d5e;border-radius:999px;padding:4px 12px;font-weight:900;font-size:.82rem;
+  transform:rotate(-3deg);box-shadow:3px 3px 0 rgba(0,0,0,.3);
+}
+@keyframes theatre-swap{0%{opacity:.25;transform:scale(.975) rotate(.6deg)}100%{opacity:1;transform:scale(1) rotate(0deg)}}
+.theatre-stage.swap{animation:theatre-swap .35s cubic-bezier(.22,1.2,.36,1)}
+.theatre-meta{display:flex;flex-direction:column;gap:10px;min-width:0}
+.theatre-meta .kind{align-self:flex-start;margin:0;background:color-mix(in srgb,var(--pink) 42%,var(--panel));color:var(--ink);border:2px solid var(--ink);border-radius:999px;padding:4px 12px;box-shadow:3px 3px 0 color-mix(in srgb,var(--blonde) 80%,transparent);font-size:.78rem;font-weight:700}
+.theatre-meta h3{margin:0;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.08}
+.theatre-meta p.desc{margin:0;color:var(--muted);font-size:1rem}
+.theatre-nav{display:flex;flex-wrap:wrap;gap:9px;margin-top:8px}
+.theatre-nav button{
+  border:2.5px solid var(--ink);border-radius:999px;padding:10px 17px;font-weight:900;cursor:pointer;min-height:44px;
+  background:var(--sticker);color:#3a1d33;box-shadow:3px 3px 0 color-mix(in srgb,var(--pink) 65%,transparent);
+  transition:transform .15s ease,background .15s ease;
+}
+.theatre-nav button:hover{transform:translateY(-2px) rotate(-.6deg)}
+.theatre-nav .t-next{background:var(--plum);color:#ffe9c9}
+.theatre-nav .t-shuffle{background:color-mix(in srgb,var(--blonde) 60%,var(--panel))}
+.theatre-hint{margin:2px 0 0;color:var(--muted);font-size:.84rem;font-weight:700}
+.theatre-close{
+  position:absolute;top:14px;right:14px;z-index:2;width:48px;height:48px;border-radius:50%;
+  border:3px solid var(--ink);background:#fc563c;color:#fff8f1;font-size:1.3rem;font-weight:900;cursor:pointer;line-height:1;
+  transform:rotate(5deg);box-shadow:4px 4px 0 rgba(0,0,0,.4);transition:transform .15s ease;
+}
+.theatre-close:hover{transform:rotate(0deg) scale(1.08)}
+@media(max-width:820px){
+  .prod-theatre{padding:12px}
+  .theatre-card{grid-template-columns:1fr;gap:16px;padding:14px;transform:rotate(-.3deg);max-height:calc(100dvh - 24px)}
+  .theatre-stage video{height:min(52dvh,520px)}
+  .theatre-nav button{flex:1;padding-inline:10px}
+}
+@media (prefers-reduced-motion:reduce){
+  .prod-pop,.theatre-stage.swap,.prod-sparkle{animation:none}
+  .product-grid .anim-card.prod-tilt,.product-film-grid .anim-card.prod-tilt{transform:none}
+}
+
 /* ---- scroll-reactive background (cleaned up) ----
    A fixed stage behind everything whose colours are interpolated
    between section palettes by the script at the end of the page
@@ -1339,6 +1483,19 @@ body{background:var(--bg2)}
       </div>
     </div>
 
+    <div class="prod-toolbar" role="group" aria-label="Browse product films">
+      <span class="shelf-label"><svg viewBox="0 0 100 100" aria-hidden="true" focusable="false"><use href="#pawShape"/></svg>Browse the shelf</span>
+      <div class="prod-pills" id="prodPills">
+        <button type="button" class="prod-pill" data-filter="all" aria-pressed="true">All films<span class="n">14</span></button>
+        <button type="button" class="prod-pill" data-filter="mattress" aria-pressed="false">Mattress &amp; foam<span class="n">5</span></button>
+        <button type="button" class="prod-pill" data-filter="beauty" aria-pressed="false">Skincare &amp; beauty<span class="n">5</span></button>
+        <button type="button" class="prod-pill" data-filter="health" aria-pressed="false">Healthcare<span class="n">3</span></button>
+        <button type="button" class="prod-pill" data-filter="wildcard" aria-pressed="false">Wildcard<span class="n">1</span></button>
+      </div>
+      <button type="button" class="prod-surprise" id="prodSurprise">Surprise me ✦</button>
+      <p class="prod-count" id="prodCount" aria-live="polite">Showing <b>all 14 films</b> — hit “Watch big” on any card to see it in the theatre. ✦</p>
+    </div>
+
     <article class="product-feature">
       <figure class="shot">
         <div class="video-frame">
@@ -1635,6 +1792,27 @@ body{background:var(--bg2)}
   </section>
 
 </main>
+
+<div class="prod-theatre" id="prodTheatre" role="dialog" aria-modal="true" aria-labelledby="theatreTitle" aria-hidden="true">
+  <div class="theatre-card">
+    <div class="theatre-stage" id="theatreStage">
+      <video id="theatreVideo" controls loop muted playsinline preload="none"></video>
+      <span class="theatre-count" id="theatreCount">1 / 14</span>
+    </div>
+    <div class="theatre-meta">
+      <p class="kind" id="theatreKind"></p>
+      <h3 id="theatreTitle"></h3>
+      <p class="desc" id="theatreDesc"></p>
+      <div class="theatre-nav">
+        <button type="button" class="t-prev" id="theatrePrev">← Prev</button>
+        <button type="button" class="t-next" id="theatreNext">Next →</button>
+        <button type="button" class="t-shuffle" id="theatreShuffle">Shuffle ✦</button>
+      </div>
+      <p class="theatre-hint">Arrow keys browse · Esc closes · swipe works too</p>
+    </div>
+  </div>
+  <button type="button" class="theatre-close" id="theatreClose" aria-label="Close theatre player">×</button>
+</div>
 
 <div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Enlarged render">
   <button class="close" id="lightboxClose" aria-label="Close enlarged view">×</button>
@@ -2126,6 +2304,194 @@ lightbox.addEventListener("click",function(e){if(e.target===lightbox)closeLightb
 document.addEventListener("keydown",function(e){
   if(e.key==="Escape"&&lightbox.classList.contains("open"))closeLightbox();
 });
+
+/* Product browsing: shelf filters, theatre player, hover tilt.
+   Items are read from the DOM (title/kind/copy/video per card),
+   categorised by file, and browsed in whatever order the active
+   filter shows. Grid videos pause while the theatre is open and
+   the on-screen ones resume on close. */
+(function(){
+  var section=document.getElementById("products");
+  if(!section)return;
+  var CATS={
+    "mattress-bedroom-film":"mattress","mattress-foam-twist":"mattress",
+    "mattress-ball-test":"mattress","mattress-layer-bend":"mattress",
+    "mattress-foam-waves":"mattress",
+    "cosiq-face-serum":"beauty","glass-gold-dispenser":"beauty",
+    "ceramide-cream":"beauty","pdrn-serum":"beauty","folilock":"beauty",
+    "olpronex":"health","shilajeet":"health","maxnova-healthcare":"health",
+    "cloud-character":"wildcard"
+  };
+  var CAT_LABEL={all:"all 14 films",mattress:"mattress & foam",beauty:"skincare & beauty",health:"healthcare",wildcard:"the wildcard shelf"};
+  var items=[];
+  section.querySelectorAll(".product-feature,.product-grid .anim-card,.product-film-grid .anim-card").forEach(function(el){
+    var vid=el.querySelector("video"),title=el.querySelector("h3");
+    if(!vid||!title)return;
+    var file=(vid.getAttribute("data-src")||"").replace(/^.*\//,"").replace(/\.mp4$/,"");
+    var kind=el.querySelector(".kind");
+    var desc=null;
+    el.querySelectorAll("p").forEach(function(p){if(!desc&&!p.classList.contains("kind"))desc=p});
+    var item={el:el,vid:vid,cat:CATS[file]||"wildcard",title:title.textContent.trim(),
+      kind:kind?kind.textContent.trim():"",desc:desc?desc.textContent.trim():"",
+      src:vid.getAttribute("data-src"),poster:vid.getAttribute("poster"),
+      label:vid.getAttribute("aria-label")||title.textContent.trim()};
+    el.setAttribute("data-cat",item.cat);
+    items.push(item);
+    var btn=document.createElement("button");
+    btn.type="button";btn.className="watch-btn";btn.textContent="▶ Watch big";
+    btn.setAttribute("aria-label","Watch "+item.title+" in the theatre player");
+    btn.addEventListener("click",function(){openTheatre(item,btn)});
+    (el.querySelector(".anim-body")||el.querySelector(".piece-meta")).appendChild(btn);
+    var body=el.querySelector(".anim-body");
+    if(body)body.addEventListener("click",function(e){
+      if(e.target!==btn)openTheatre(item,btn);
+    });
+  });
+  if(!items.length)return;
+
+  var filter="all";
+  var pills=section.querySelectorAll(".prod-pill"),
+      count=document.getElementById("prodCount"),
+      feature=section.querySelector(".product-feature"),
+      gridA=section.querySelector(".product-grid"),
+      gridB=section.querySelector(".product-film-grid"),
+      subhead=section.querySelector(".product-subhead"),
+      subnote=section.querySelector(".product-subnote");
+  function visibleItems(){return items.filter(function(it){return filter==="all"||it.cat===filter})}
+  function applyFilter(next){
+    filter=next;
+    pills.forEach(function(p){p.setAttribute("aria-pressed",String(p.getAttribute("data-filter")===next))});
+    section.classList.toggle("is-filtered",next!=="all");
+    var vis=visibleItems(),i=0;
+    items.forEach(function(it){
+      var show=vis.indexOf(it)>-1;
+      it.el.classList.toggle("prod-hide",!show);
+      it.el.classList.remove("prod-pop");
+      if(show){
+        it.el.style.setProperty("--i",i++);
+        if(!reduced){void it.el.offsetWidth;it.el.classList.add("prod-pop")}
+      }else it.vid.pause();
+    });
+    [gridA,gridB].forEach(function(g){
+      if(!g)return;
+      var any=false;
+      g.querySelectorAll(".anim-card").forEach(function(c){if(!c.classList.contains("prod-hide"))any=true});
+      g.classList.toggle("prod-hide",!any);
+    });
+    var filmsShown=gridB&&!gridB.classList.contains("prod-hide");
+    if(subhead)subhead.classList.toggle("prod-hide",!filmsShown);
+    if(subnote)subnote.classList.toggle("prod-hide",!filmsShown);
+    if(count)count.innerHTML="Showing <b>"+vis.length+" of 14 films</b> — "+CAT_LABEL[next]+". Hit “Watch big” on any card to see it in the theatre. ✦";
+  }
+  pills.forEach(function(p){
+    p.addEventListener("click",function(){applyFilter(p.getAttribute("data-filter"))});
+  });
+
+  /* theatre */
+  var theatre=document.getElementById("prodTheatre"),
+      stage=document.getElementById("theatreStage"),
+      tvid=document.getElementById("theatreVideo"),
+      tKind=document.getElementById("theatreKind"),
+      tTitle=document.getElementById("theatreTitle"),
+      tDesc=document.getElementById("theatreDesc"),
+      tCount=document.getElementById("theatreCount"),
+      tClose=document.getElementById("theatreClose"),
+      current=null,returnFocus=null;
+  function showItem(item){
+    current=item;
+    var vis=visibleItems(),idx=vis.indexOf(item);
+    if(idx<0){vis=items;idx=items.indexOf(item)}
+    tvid.poster=item.poster||"";
+    tvid.setAttribute("aria-label",item.label);
+    if(tvid.getAttribute("src")!==item.src){tvid.src=item.src;tvid.load()}
+    tKind.textContent=item.kind;
+    tTitle.textContent=item.title;
+    tDesc.textContent=item.desc;
+    tCount.textContent=(idx+1)+" / "+vis.length+" ✦";
+    if(!reduced){stage.classList.remove("swap");void stage.offsetWidth;stage.classList.add("swap")}
+    var p=tvid.play();if(p&&p.catch)p.catch(function(){});
+  }
+  function step(dir){
+    var vis=visibleItems();if(vis.indexOf(current)<0)vis=items;
+    var idx=(vis.indexOf(current)+dir+vis.length)%vis.length;
+    showItem(vis[idx]);
+  }
+  function shuffle(){
+    var pool=items.filter(function(it){return it!==current});
+    showItem(pool[Math.floor(Math.random()*pool.length)]);
+  }
+  function openTheatre(item,fromBtn){
+    returnFocus=fromBtn||document.activeElement;
+    items.forEach(function(it){it.vid.pause()});
+    theatre.classList.add("open");
+    theatre.setAttribute("aria-hidden","false");
+    document.body.style.overflow="hidden";
+    showItem(item);
+    tClose.focus();
+  }
+  function closeTheatre(){
+    theatre.classList.remove("open");
+    theatre.setAttribute("aria-hidden","true");
+    document.body.style.overflow="";
+    tvid.pause();
+    /* resume loops that are back on screen (the IO won't re-fire) */
+    if(!reduced&&!saveData)items.forEach(function(it){
+      if(it.el.classList.contains("prod-hide"))return;
+      var r=it.vid.getBoundingClientRect();
+      if(r.bottom>0&&r.top<window.innerHeight&&it.vid.getAttribute("src")){
+        var p=it.vid.play();if(p&&p.catch)p.catch(function(){});
+      }
+    });
+    if(returnFocus&&returnFocus.focus)returnFocus.focus();
+  }
+  document.getElementById("prodSurprise").addEventListener("click",function(){
+    var pool=items.filter(function(it){return it!==current});
+    openTheatre(pool[Math.floor(Math.random()*pool.length)],this);
+  });
+  document.getElementById("theatrePrev").addEventListener("click",function(){step(-1)});
+  document.getElementById("theatreNext").addEventListener("click",function(){step(1)});
+  document.getElementById("theatreShuffle").addEventListener("click",shuffle);
+  tClose.addEventListener("click",closeTheatre);
+  theatre.addEventListener("click",function(e){if(e.target===theatre)closeTheatre()});
+  document.addEventListener("keydown",function(e){
+    if(!theatre.classList.contains("open"))return;
+    if(e.key==="Escape")closeTheatre();
+    else if(e.key==="ArrowRight")step(1);
+    else if(e.key==="ArrowLeft")step(-1);
+  });
+  var touchX=null;
+  theatre.addEventListener("touchstart",function(e){touchX=e.changedTouches[0].clientX},{passive:true});
+  theatre.addEventListener("touchend",function(e){
+    if(touchX===null)return;
+    var dx=e.changedTouches[0].clientX-touchX;touchX=null;
+    if(Math.abs(dx)>48)step(dx<0?1:-1);
+  },{passive:true});
+
+  /* hover tilt + sparkles, fine pointers only */
+  if(!reduced&&window.matchMedia("(hover:hover) and (pointer:fine)").matches){
+    var SPARK=["#ff9eb8","#f2c572","#c94f7c","#7c2d5e"],lastSpark=0;
+    section.querySelectorAll(".product-grid .anim-card,.product-film-grid .anim-card").forEach(function(card){
+      card.addEventListener("pointermove",function(e){
+        var r=card.getBoundingClientRect();
+        var x=(e.clientX-r.left)/r.width-.5,y=(e.clientY-r.top)/r.height-.5;
+        card.style.setProperty("--ry",(x*7).toFixed(2)+"deg");
+        card.style.setProperty("--rx",(-y*7).toFixed(2)+"deg");
+        card.classList.add("prod-tilt");
+        var now=performance.now();
+        if(now-lastSpark>110){
+          lastSpark=now;
+          var s=document.createElement("span");
+          s.className="prod-sparkle";s.textContent="✦";s.setAttribute("aria-hidden","true");
+          s.style.left=e.clientX+"px";s.style.top=e.clientY+"px";
+          s.style.color=SPARK[Math.floor(Math.random()*SPARK.length)];
+          document.body.appendChild(s);
+          setTimeout(function(){s.remove()},800);
+        }
+      });
+      card.addEventListener("pointerleave",function(){card.classList.remove("prod-tilt")});
+    });
+  }
+})();
 
 /* Videos ship with NO src at all (poster only, file in data-src).
    preload="none" and loading="lazy" are not enough in the hosted
