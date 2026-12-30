@@ -750,44 +750,132 @@ footer::before{
   .render-panel,.sheet-card,.patch,.save{box-shadow:0 0 0 4px var(--sticker),7px 8px 0 color-mix(in srgb,var(--pink) 55%,transparent)}
 }
 
-/* product models: featured film + square material studies.
-   Reuses the anim-card sticker treatment; clips are square, so
-   they get a 1/1 frame instead of the anim grid's 16/10 crop,
-   and the grid stays level (no staggered drop) like a product
-   shelf. Videos use the same data-src lazy loading as the rest. */
-.product-feature{display:grid;grid-template-columns:minmax(0,1.02fr) minmax(0,.98fr);gap:36px;align-items:center;margin-bottom:40px}
-.product-feature .video-frame{transform:rotate(-.8deg);outline:2.5px dashed var(--teal);outline-offset:6px}
+/* product models: an editorial scrapbook spread, not a shelf.
+   The featured film's write-up card overlaps the clip; the
+   mattress studies and the nine product films sit on a
+   12-column grid with mixed widths (span 3/4/5), mixed frames
+   (9/16 portrait, 3/4, 4/5, square, one wide finale each),
+   staggered drops and slight rotations, taped at the top like
+   the Selected work stills. Hovering straightens a card.
+   Videos keep the same data-src lazy loading / autoplay-loop
+   behaviour as the rest of the page. */
+.product-feature{display:grid;grid-template-columns:minmax(0,1.08fr) minmax(0,.92fr);gap:36px;align-items:center;margin-bottom:64px}
+.product-feature .shot{position:relative;z-index:1}
+.product-feature .video-frame{transform:rotate(-1.3deg);outline:2.5px dashed var(--teal);outline-offset:6px}
 .product-feature .video-frame video{aspect-ratio:1/1}
-.product-feature .piece-meta{background:var(--panel);border:2.5px solid var(--ink);border-radius:24px;padding:30px;transform:rotate(.6deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
-.product-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px}
-.product-grid .anim-card{transform:none}
-.product-grid .anim-card .video-frame video{aspect-ratio:1/1}
-@media(max-width:960px){
-  .product-feature{grid-template-columns:1fr}
-  .product-feature .piece-meta{padding:22px}
-  .product-grid{grid-template-columns:repeat(2,minmax(0,1fr))}
+.product-feature .piece-meta{position:relative;z-index:2;background:var(--panel);border:2.5px solid var(--ink);border-radius:24px;padding:30px;transform:rotate(.7deg);box-shadow:8px 8px 0 color-mix(in srgb,var(--pink) 60%,transparent)}
+@media(min-width:961px){
+  /* write-up card tucked over the clip's corner, dropped low */
+  .product-feature{gap:0}
+  .product-feature .piece-meta{margin-left:-30px;transform:rotate(.7deg) translateY(30px)}
 }
-@media(max-width:400px){.product-grid{gap:12px}.product-grid .anim-body{padding:14px 14px 16px}}
+@media(max-width:960px){
+  .product-feature{grid-template-columns:1fr;gap:22px;margin-bottom:48px}
+  .product-feature .piece-meta{padding:22px;width:96%;margin-left:auto}
+}
+
+/* shared card dressing: tape strip + the odd star sticker */
+.product-grid,.product-film-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px;align-items:start}
+.product-grid .anim-card,.product-film-grid .anim-card{position:relative;transform:none;transition:rotate .25s ease,box-shadow .25s ease}
+.product-grid .anim-card::before,.product-film-grid .anim-card::before{
+  content:"";position:absolute;z-index:3;top:12px;left:50%;width:78px;height:21px;
+  transform:translateX(-50%) rotate(-3deg);pointer-events:none;border-radius:2px;
+  background:color-mix(in srgb,var(--pink) 48%,transparent);
+  border-inline:2px dashed color-mix(in srgb,var(--accent) 35%,transparent);
+}
+.product-grid .anim-card:nth-child(even)::before,.product-film-grid .anim-card:nth-child(even)::before{
+  transform:translateX(-50%) rotate(2.5deg);
+  background:color-mix(in srgb,var(--blonde) 55%,transparent);
+}
+.product-grid .anim-card:nth-child(3n)::after,.product-film-grid .anim-card:nth-child(3n)::after{
+  content:"✦";position:absolute;z-index:3;top:12px;right:12px;width:32px;height:32px;
+  display:grid;place-items:center;pointer-events:none;
+  background:var(--blonde);color:var(--plum);border:2px solid var(--ink);border-radius:50%;
+  font-size:.95rem;line-height:1;transform:rotate(14deg);
+  box-shadow:3px 3px 0 color-mix(in srgb,var(--pink) 65%,transparent);
+}
+.product-grid .anim-card:hover,.product-film-grid .anim-card:hover{rotate:0deg}
+
+/* mattress studies: big square, narrow portrait, square, then
+   Foam Waves breaks out as a wide finale */
+.product-grid .anim-card:nth-child(1){rotate:-1.1deg}
+.product-grid .anim-card:nth-child(2){rotate:1deg}
+.product-grid .anim-card:nth-child(3){rotate:-.6deg}
+.product-grid .anim-card:nth-child(4){rotate:.7deg;grid-column:1/-1}
+.product-grid .anim-card .video-frame video{aspect-ratio:1/1}
+.product-grid .anim-card:nth-child(2) .video-frame video{aspect-ratio:4/5}
+.product-grid .anim-card:nth-child(4) .video-frame video{aspect-ratio:16/10}
 
 /* more product films: nine short films (mostly vertical, two
-   square) on a clean 3-up shelf under the mattress studies.
-   One shared 3/4 frame keeps the rows level and compact —
-   square clips crop a little at the sides, vertical ones a
-   little top and bottom, products stay centred either way.
-   Same data-src lazy loading / autoplay-loop behaviour. */
-.product-subhead{margin:52px 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1;transform:rotate(-.6deg);transform-origin:left bottom;display:inline-block}
+   square) in three staggered rows of mixed widths — a wide
+   4/5, a mid 3/4 dropped low, a narrow 9/16 — reshuffled each
+   row so no two neighbours line up. Square clips crop a
+   little at the sides, vertical ones a little top and bottom,
+   products stay centred either way. */
+.product-subhead{margin:76px 0 6px;font-size:clamp(1.5rem,3vw,2.1rem);letter-spacing:-.02em;line-height:1.1;transform:rotate(-.6deg);transform-origin:left bottom;display:inline-block}
 .product-subhead::after{content:"✦";color:var(--teal);font-size:.55em;margin-left:.22em;display:inline-block;transform:rotate(14deg) translateY(-.5em)}
-.product-subnote{color:var(--muted);max-width:38rem;margin:0 0 24px;font-weight:600}
-.product-film-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
-.product-film-grid .anim-card{rotate:0deg;transform:none}
+.product-subnote{color:var(--muted);max-width:38rem;margin:0 0 30px;font-weight:600}
+.product-film-grid .anim-card:nth-child(1){rotate:-1deg}
+.product-film-grid .anim-card:nth-child(2){rotate:.9deg}
+.product-film-grid .anim-card:nth-child(3){rotate:-.7deg}
+.product-film-grid .anim-card:nth-child(4){rotate:.8deg}
+.product-film-grid .anim-card:nth-child(5){rotate:-.8deg}
+.product-film-grid .anim-card:nth-child(6){rotate:1.1deg}
+.product-film-grid .anim-card:nth-child(7){rotate:-.9deg}
+.product-film-grid .anim-card:nth-child(8){rotate:.7deg}
+.product-film-grid .anim-card:nth-child(9){rotate:1.2deg;grid-column:1/-1}
 .product-film-grid .anim-card .video-frame video{aspect-ratio:3/4}
+.product-film-grid .anim-card:nth-child(even) .video-frame video{aspect-ratio:4/5}
+.product-film-grid .anim-card:nth-child(9) .video-frame video{aspect-ratio:16/10}
+
+/* tablet: two columns, alternate cards dropped so the rows
+   never sit level */
+@media(min-width:641px) and (max-width:1024px){
+  .product-grid .anim-card:nth-child(even),.product-film-grid .anim-card:nth-child(even){margin-top:36px}
+  .product-grid .anim-card:nth-child(4),.product-film-grid .anim-card:nth-child(9){margin-top:8px}
+}
+
+/* desktop: the full 12-column editorial spread */
+@media(min-width:1025px){
+  .product-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:20px;row-gap:44px}
+  .product-grid .anim-card:nth-child(1){grid-column:span 5}
+  .product-grid .anim-card:nth-child(2){grid-column:span 3;margin-top:68px}
+  .product-grid .anim-card:nth-child(3){grid-column:span 4;margin-top:22px}
+  .product-grid .anim-card:nth-child(4){grid-column:4/11;margin-top:6px}
+  .product-film-grid{grid-template-columns:repeat(12,minmax(0,1fr));column-gap:20px;row-gap:48px}
+  .product-film-grid .anim-card:nth-child(1){grid-column:span 5}
+  .product-film-grid .anim-card:nth-child(2){grid-column:span 4;margin-top:72px}
+  .product-film-grid .anim-card:nth-child(3){grid-column:span 3;margin-top:28px}
+  .product-film-grid .anim-card:nth-child(4){grid-column:span 3;margin-top:38px}
+  .product-film-grid .anim-card:nth-child(5){grid-column:span 5}
+  .product-film-grid .anim-card:nth-child(6){grid-column:span 4;margin-top:64px}
+  .product-film-grid .anim-card:nth-child(7){grid-column:span 4;margin-top:24px}
+  .product-film-grid .anim-card:nth-child(8){grid-column:span 3;margin-top:74px}
+  .product-film-grid .anim-card:nth-child(9){grid-column:span 5}
+  .product-film-grid .anim-card:nth-child(1) .video-frame video,
+  .product-film-grid .anim-card:nth-child(5) .video-frame video,
+  .product-film-grid .anim-card:nth-child(9) .video-frame video{aspect-ratio:4/5}
+  .product-film-grid .anim-card:nth-child(2) .video-frame video,
+  .product-film-grid .anim-card:nth-child(6) .video-frame video,
+  .product-film-grid .anim-card:nth-child(7) .video-frame video{aspect-ratio:3/4}
+  .product-film-grid .anim-card:nth-child(3) .video-frame video,
+  .product-film-grid .anim-card:nth-child(4) .video-frame video,
+  .product-film-grid .anim-card:nth-child(8) .video-frame video{aspect-ratio:9/16}
+}
+
+/* phones: one tidy column, cards zigzagging left/right at 94%
+   width so the rhythm survives without the grid; the two
+   finales go full width and wide */
 @media(max-width:640px){
-  .product-film-grid{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
-  .product-film-grid .anim-body{padding:14px 14px 16px}
-  .product-film-grid .anim-body p{font-size:.86rem}
-  /* the cloud gets the wide finale slot on phones */
-  .product-film-grid .anim-card:last-child{grid-column:1/-1}
-  .product-film-grid .anim-card:last-child .video-frame video{aspect-ratio:16/10}
+  .product-grid,.product-film-grid{grid-template-columns:1fr;gap:30px}
+  .product-grid .anim-card,.product-film-grid .anim-card{width:94%}
+  .product-grid .anim-card:nth-child(odd),.product-film-grid .anim-card:nth-child(odd){margin-right:auto}
+  .product-grid .anim-card:nth-child(even),.product-film-grid .anim-card:nth-child(even){margin-left:auto}
+  .product-grid .anim-card:nth-child(4),.product-film-grid .anim-card:nth-child(9){width:100%;grid-column:auto}
+  .product-film-grid .anim-card .video-frame video{aspect-ratio:4/5}
+  .product-film-grid .anim-card:nth-child(even) .video-frame video{aspect-ratio:1/1}
+  .product-film-grid .anim-card:nth-child(9) .video-frame video{aspect-ratio:16/10}
+  .product-grid .anim-body,.product-film-grid .anim-body{padding:16px 16px 18px}
 }
 
 /* ---- scroll-reactive background (cleaned up) ----
