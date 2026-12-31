@@ -1077,9 +1077,9 @@ body{background:var(--bg2)}
   .bg-dots{will-change:auto}
 }
 
-/* ---- Moonlit Village clay / final comparison slider ----
+/* ---- Clay / final comparison sliders (Portal, Moonlit Village) ----
    The final render is the base layer; the clay render (same
-   camera path, same 71.4s) sits on top clipped to the left of
+   camera path, same duration) sits on top clipped to the left of
    --split. An invisible range input covers the stage, so dragging
    anywhere, tapping a spot, and arrow keys all move the same
    handle; the paw knob is the visible thumb. */
@@ -1243,15 +1243,30 @@ body{background:var(--bg2)}
       <article class="piece piece-portal">
         <figure class="shot">
           <div class="video-frame">
-            <video class="autoplay-loop" data-src="assets/asset-2b724d3bfe3a.mp4" poster="assets/asset-faa1c5fc82e3.jpg" width="1280" height="720" controls loop muted playsinline preload="none" aria-label="Animated 3D camera reveal of a glowing green stone portal in a forest clearing, rising from the grass between standing stones"></video>
+            <div class="clay-compare" data-compare data-compare-title="Portal in the Clearing">
+              <video class="cmp-video cmp-final" data-src="assets/asset-8a726ce5d25a.mp4" poster="assets/asset-3783985a27a5.jpg" width="960" height="540" loop muted playsinline preload="none" aria-label="Animated 3D camera move through rune-marked standing stones toward a glowing green stone portal in a forest clearing, shown side by side with its clay render"></video>
+              <div class="cmp-claywrap" aria-hidden="true">
+                <video class="cmp-video cmp-clay" data-src="assets/asset-6f308999990c.mp4" poster="assets/asset-54e44972d766.jpg" width="960" height="540" loop muted playsinline preload="none" tabindex="-1"></video>
+              </div>
+              <span class="cmp-tag cmp-tag-clay" aria-hidden="true">CLAY</span>
+              <span class="cmp-tag cmp-tag-final" aria-hidden="true">FINAL</span>
+              <input class="cmp-range" type="range" min="0" max="100" step="0.1" value="50" aria-label="Portal in the Clearing comparison slider: drag to reveal the clay render on the left or the final render on the right">
+              <div class="cmp-handle" aria-hidden="true"><span class="cmp-knob"><svg viewBox="0 0 100 100" focusable="false"><use href="#pawShape"/></svg></span></div>
+              <div class="cmp-controls">
+                <button type="button" class="cmp-play" aria-label="Play Portal in the Clearing clay and final comparison">▶</button>
+                <input class="cmp-seek" type="range" min="0" max="6" step="0.1" value="0" aria-label="Seek Portal in the Clearing animation">
+                <span class="cmp-time" aria-hidden="true">0:00 / 0:06</span>
+              </div>
+            </div>
           </div>
-          <figcaption><span class="mono">ANIMATED REVEAL</span><span>17 seconds, looping</span></figcaption>
+          <p class="cmp-hint">Drag the paw — <b>clay render</b> on the left, <b>final render</b> on the right, same camera move.</p>
+          <figcaption><span class="mono">ANIMATED REVEAL — CLAY VS FINAL</span><span>6 seconds, looping</span></figcaption>
         </figure>
         <div class="piece-meta">
           <h3>Portal in the Clearing</h3>
-          <p class="kind">ENVIRONMENT · LIGHTING · ANIMATION</p>
-          <p>A moss-covered stone archway holding a swirling green portal, set among rune-marked standing stones. The piece is built around contrast: warm dusk light and weathered rock against the portal's emissive glow spilling onto the grass. In the animated reveal, the camera rises from the grass and pushes in between the stones.</p>
-          <ul class="tags"><li>Environment modelling</li><li>Texturing</li><li>Emissive materials</li><li>Lighting</li><li>Camera animation</li></ul>
+          <p class="kind">ENVIRONMENT · LIGHTING · ANIMATION · CLAY VS FINAL</p>
+          <p>A moss-covered stone archway holding a swirling green portal, set among rune-marked standing stones. The piece is built around contrast: warm dusk light and weathered rock against the portal's emissive glow spilling onto the grass. Drag the slider to peel the finished frame back to the raw clay render underneath: same stones, same green glow, none of the texture.</p>
+          <ul class="tags"><li>Environment modelling</li><li>Texturing</li><li>Emissive materials</li><li>Lighting</li><li>Camera animation</li><li>Clay vs final</li></ul>
         </div>
         <div class="portal-stills">
           <figure class="shot">
@@ -1289,7 +1304,7 @@ body{background:var(--bg2)}
       <article class="piece piece-wide">
         <div>
           <div class="video-frame">
-            <div class="clay-compare" data-compare>
+            <div class="clay-compare" data-compare data-compare-title="Moonlit Village">
               <video class="cmp-video cmp-final" data-src="assets/asset-37663afe896b.mp4" poster="assets/asset-e2388ec09f41.jpg" width="1280" height="720" loop muted playsinline preload="none" aria-label="Animated 3D flythrough of a foggy, moonlit stylised village with a clock tower and glowing windows, shown side by side with its clay render"></video>
               <div class="cmp-claywrap" aria-hidden="true">
                 <video class="cmp-video cmp-clay" data-src="assets/asset-f347c21cd2e8.mp4" poster="assets/asset-db77f8395596.jpg" width="960" height="540" loop muted playsinline preload="none" tabindex="-1"></video>
@@ -2618,18 +2633,21 @@ document.querySelectorAll("video:not(#renderVideo):not(.cmp-video)").forEach(fun
   },{threshold:0.35}).observe(vid);
 });
 
-/* Moonlit Village clay/final comparison sliders. Both files are
-   the same 71.4s camera path, so the final render is the clock:
-   the clay layer is seeked to match on play/seek and nudged back
-   whenever drift passes ~0.35s. Like the other videos they ship
-   with no src and only fetch near the viewport; they autoplay
-   muted in view, pause off-screen, and the visitor can pause,
-   seek, or turn the final render's sound on. */
+/* Clay/final comparison sliders (Portal in the Clearing,
+   Moonlit Village). Each pair shares one camera path and
+   duration, so the final render is the clock: the clay layer is
+   seeked to match on play/seek and nudged back whenever drift
+   passes ~0.35s. Like the other videos they ship with no src and
+   only fetch near the viewport; they autoplay muted in view,
+   pause off-screen, and the visitor can pause, seek, or (where
+   the final render has audio) turn its sound on. */
 document.querySelectorAll("[data-compare]").forEach(function(box){
   var fin=box.querySelector(".cmp-final"),clay=box.querySelector(".cmp-clay");
   var range=box.querySelector(".cmp-range"),playBtn=box.querySelector(".cmp-play");
   var soundBtn=box.querySelector(".cmp-sound"),seek=box.querySelector(".cmp-seek");
   var timeEl=box.querySelector(".cmp-time");
+  var title=box.getAttribute("data-compare-title")||"";
+  var fallbackDur=Number(seek.max)||0;
   var manualPause=false,scrubbing=false,inView=false;
   function fmt(s){s=Math.max(0,Math.floor(s||0));return Math.floor(s/60)+":"+("0"+(s%60)).slice(-2)}
   function ensureSrc(){
@@ -2658,7 +2676,7 @@ document.querySelectorAll("[data-compare]").forEach(function(box){
     if(fin.paused){manualPause=false;playBoth()}
     else{manualPause=true;pauseBoth()}
   });
-  soundBtn.addEventListener("click",function(){
+  if(soundBtn)soundBtn.addEventListener("click",function(){
     fin.muted=!fin.muted;
     soundBtn.setAttribute("aria-pressed",String(!fin.muted));
     soundBtn.setAttribute("aria-label",fin.muted?"Turn sound on":"Turn sound off");
@@ -2671,27 +2689,27 @@ document.querySelectorAll("[data-compare]").forEach(function(box){
     var t=Number(seek.value)||0;
     try{fin.currentTime=t}catch(e){}
     try{clay.currentTime=t}catch(e){}
-    timeEl.textContent=fmt(t)+" / "+fmt(fin.duration||71.4);
+    timeEl.textContent=fmt(t)+" / "+fmt(fin.duration||fallbackDur);
   });
   fin.addEventListener("loadedmetadata",function(){
     if(isFinite(fin.duration)&&fin.duration>0)seek.max=fin.duration;
-    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||71.4);
+    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||fallbackDur);
   });
   fin.addEventListener("play",function(){
     playBtn.textContent="❚❚";
-    playBtn.setAttribute("aria-label","Pause Moonlit Village clay and final comparison");
+    playBtn.setAttribute("aria-label","Pause "+title+" clay and final comparison");
     syncClay(true);
     var p=clay.play();if(p&&p.catch)p.catch(function(){});
   });
   fin.addEventListener("pause",function(){
     playBtn.textContent="▶";
-    playBtn.setAttribute("aria-label","Play Moonlit Village clay and final comparison");
+    playBtn.setAttribute("aria-label","Play "+title+" clay and final comparison");
     if(!clay.paused)clay.pause();
   });
   fin.addEventListener("timeupdate",function(){
     syncClay(false);
     if(!scrubbing)seek.value=fin.currentTime;
-    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||71.4);
+    timeEl.textContent=fmt(fin.currentTime)+" / "+fmt(fin.duration||fallbackDur);
   });
   clay.addEventListener("playing",function(){syncClay(false)});
   [fin,clay].forEach(function(v){
